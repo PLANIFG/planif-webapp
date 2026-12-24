@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../../lib/supabaseClient";
 
 export default function LoginPage() {
@@ -9,6 +9,14 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [plan, setPlan] = useState(null); // forfait choisi avant l'inscription
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("inscription")) setMode("signup");
+    const p = params.get("plan");
+    if (p === "monthly" || p === "annual") setPlan(p);
+  }, []);
 
   const feuilles = useMemo(() => {
     const couleurs = [
@@ -60,11 +68,21 @@ export default function LoginPage() {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.href = "/";
+        window.location.href = plan ? `/subscribe?plan=${plan}` : "/";
       } else {
-        const { error } = await supabase.auth.signUp({ email, password });
+        const suite = plan ? `/subscribe?plan=${plan}` : "/subscribe";
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}${suite}` },
+        });
         if (error) throw error;
-        setMessage("Compte créé ! Vérifiez votre courriel pour confirmer, puis connectez-vous.");
+        // Si aucune confirmation par courriel n'est exigée, on continue tout de suite.
+        if (data.session) {
+          window.location.href = suite;
+          return;
+        }
+        setMessage("Compte créé ! Cliquez sur le lien envoyé à votre courriel. Si on vous le demande, connectez-vous ensuite.");
       }
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");
@@ -351,7 +369,7 @@ export default function LoginPage() {
         <div className="panneau-form">
           <div className="carte">
             <div className="titre-connexion">
-              <h2>Connexion à</h2>
+              <h2>{mode === "login" ? "Connexion à" : "Inscription à"}</h2>
               <img src="/planif-logo-vert-sauge.png" alt="PLANIF" className="logo-titre" />
             </div>
             <div className="sous-titre">

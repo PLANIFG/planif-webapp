@@ -331,7 +331,7 @@ export default function MarketingHome() {
                   <li><span className="coche">✓</span> Bibliothèque de planifications</li>
                   <li><span className="coche">✓</span> Annulable en tout temps</li>
                 </ul>
-                <a href="/subscribe" className="btn-secondaire">Choisir Mensuel</a>
+                <a href="/login?inscription=1&plan=monthly" className="btn-secondaire">Choisir Mensuel</a>
               </div>
               <div className="carte-tarif recommande">
                 <div className="badge-populaire">Économique</div>
@@ -345,7 +345,7 @@ export default function MarketingHome() {
                   <li><span className="coche">✓</span> Bibliothèque de planifications</li>
                   <li><span className="coche">✓</span> Facturé une seule fois par année</li>
                 </ul>
-                <a href="/subscribe" className="btn-primaire">Choisir Annuel</a>
+                <a href="/login?inscription=1&plan=annual" className="btn-primaire">Choisir Annuel</a>
               </div>
             </div>
             <div className="note-essai-tarif">Essai gratuit de 7 jours (5 générations) pour essayer avant de vous engager. Une carte est requise pour démarrer l'essai, mais elle n'est débitée qu'à la fin des 7 jours si vous ne l'annulez pas.</div>

@@ -13,9 +13,26 @@ export default function SubscribePage() {
     // On ne redirige plus automatiquement vers /login si la personne n'est
     // pas connectée — les tarifs doivent rester visibles publiquement, pour
     // que les gens puissent voir le prix avant de créer un compte.
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       setUser(data.user || null);
       setCheckingAuth(false);
+
+      // Forfait déjà choisi avant l'inscription : on enchaîne vers le paiement.
+      const plan = new URLSearchParams(window.location.search).get("plan");
+      if (!data.user || (plan !== "monthly" && plan !== "annual")) return;
+      // On retire le paramètre pour que « Précédent » ne relance pas le paiement.
+      window.history.replaceState(null, "", "/subscribe");
+      const { data: abo } = await supabase
+        .from("subscriptions")
+        .select("status, stripe_subscription_id")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+      // Jamais de deuxième abonnement pour une personne déjà abonnée.
+      if (abo?.stripe_subscription_id && ["active", "trialing", "past_due"].includes(abo.status)) {
+        window.location.href = "/";
+        return;
+      }
+      startCheckout(plan, data.user);
     });
     fetch("/api/plans").then((r) => r.json()).then(setPrices).catch(() => {});
   }, []);
@@ -27,9 +44,13 @@ export default function SubscribePage() {
     // Si la personne n'est pas connectée, on l'envoie se connecter/créer un
     // compte d'abord — elle revient ensuite ici pour choisir son plan.
     if (!user) {
-      window.location.href = `/login?next=/subscribe`;
+      window.location.href = `/login?inscription=1&plan=${plan}`;
       return;
     }
+    startCheckout(plan, user);
+  };
+
+  const startCheckout = async (plan, user) => {
     setLoading(plan);
     try {
       const res = await fetch("/api/checkout", {

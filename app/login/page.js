@@ -1,6 +1,7 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import Neige from "../../components/Neige";
 import ChampMotDePasse from "../../components/ChampMotDePasse";
 
 export default function LoginPage() {
@@ -18,15 +19,6 @@ export default function LoginPage() {
     const p = params.get("plan");
     if (p === "monthly" || p === "annual") setPlan(p);
   }, []);
-
-  const flocons = useMemo(() => Array.from({ length: 30 }).map((_, i) => ({
-    id: i,
-    taille: 4 + Math.round(Math.random() * 6),
-    gauche: Math.round((i / 30) * 100 + Math.random() * 3),
-    duree: (6 + Math.random() * 6).toFixed(1),
-    delai: (-Math.random() * 12).toFixed(1), // négatif : il neige dès l'ouverture
-    balanceDuree: (2 + Math.random() * 2).toFixed(1),
-  })), []);
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
@@ -118,26 +110,6 @@ export default function LoginPage() {
           padding: 40px 28px 44px;
           position: relative;
           overflow: hidden;
-        }
-        .neige{
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-        }
-        .flocon{
-          display:block; border-radius:50%; background:#fff; opacity:0.85;
-          position: absolute;
-          top: -24px;
-          animation: tomber linear infinite, balancer ease-in-out infinite;
-        }
-        @keyframes tomber{
-          0% { transform: translateY(-24px) rotate(0deg); opacity: 0; }
-          10% { opacity: 0.85; }
-          100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
-        }
-        @keyframes balancer{
-          0%, 100% { margin-left: 0; }
-          50% { margin-left: 18px; }
         }
         .contenu-marque{
           max-width: 460px;
@@ -317,24 +289,9 @@ export default function LoginPage() {
         }
       `}</style>
 
+      <Neige />
       <div className="planif-login-root">
         <div className="panneau-marque">
-          <div className="neige" aria-hidden="true">
-            {flocons.map((f) => (
-              <span
-                key={f.id}
-                className="flocon"
-                style={{
-                  width: f.taille,
-                  height: f.taille,
-                  left: `${f.gauche}%`,
-                  animationDuration: `${f.duree}s, ${f.balanceDuree}s`,
-                  animationDelay: `${f.delai}s, ${f.delai}s`,
-                }}
-              />
-            ))}
-          </div>
-
           <div className="contenu-marque">
             <h1>Planificateur d&apos;activités</h1>
 

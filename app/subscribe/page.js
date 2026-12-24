@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Neige from "../../components/Neige";
 import { supabase } from "../../lib/supabaseClient";
 
 export default function SubscribePage() {
@@ -74,6 +75,7 @@ export default function SubscribePage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "radial-gradient(circle at 100% 0, #D97F52 70px, transparent 71px), #E1E9D8", fontFamily: "'Balsamiq Sans', sans-serif" }}>
+      <Neige />
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap');`}</style>
       <div className="w-full max-w-md text-center">
         {/* Lien de sortie — toujours accessible, pour ne jamais coincer

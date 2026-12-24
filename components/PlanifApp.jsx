@@ -1532,7 +1532,7 @@ export default function App() {
       setMoisIndex(dates[0].getMonth());
       setAnneeMois(dates[0].getFullYear());
     }
-    setTransitionEnabled(!!payload.transitionData);
+    setTransitionEnabled(false);
     setTransitionData(payload.transitionData || null);
     setTransitionImages(payload.transitionImages || []);
     setBingoMots(payload.bingoMots || {});
@@ -2127,64 +2127,6 @@ function IdeesView(props) {
         </SectionCard>
       )}
 
-      <SectionCard>
-        <label className="flex items-center gap-2 cursor-pointer w-fit">
-          <input
-            type="checkbox"
-            checked={transitionEnabled}
-            onChange={(e) => setTransitionEnabled(e.target.checked)}
-            className="w-4 h-4 rounded accent-[#7C9070]"
-          />
-          <span className="font-semibold" style={{ fontFamily: "Baloo 2, sans-serif" }}>Fiches de transition <span className="font-normal text-xs text-[#7A7362]">(coloriages et mots cachés)</span></span>
-        </label>
-        {transitionEnabled && (
-          <div className="mt-3 ml-6">
-            {loadingTransition && (
-              <p className="text-sm text-[#7A7362] flex items-center gap-2"><Loader2 size={15} className="animate-spin" /> Génération en cours…</p>
-            )}
-            {transitionError && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{transitionError}</p>}
-            {transitionData && !transitionError && (
-              <div className="mt-3 p-3 rounded-lg border border-[#E3DACB] bg-white">
-                <p className="text-xs font-bold text-[#7C9070] mb-2">✓ Prêtes — s'ajouteront à l'aperçu</p>
-                <p className="text-xs text-[#7A7362] mb-2">Mots cachés et coloriage.</p>
-                {transitionData.imagePrompts?.length > 0 && (
-                  <div className="pt-2 border-t border-[#EDE6D8]">
-                    <p className="text-xs font-bold text-[#7A7362] mb-1">Pour un vrai coloriage illustré :</p>
-                    <p className="text-xs text-[#7A7362] mb-2">Sur educol.net, entrez une description du dessin voulu (ex. « un renard curieux dans une forêt d'automne ») pour obtenir un coloriage prêt à imprimer.</p>
-                    {transitionData.imagePrompts.map((p, i) => (
-                      <div key={i} className="flex items-center gap-2 bg-[#FBF3E4] rounded px-2 py-1 mt-1">
-                        <p className="text-xs text-[#2B2A26] italic flex-1">« {p} »</p>
-                        <button onClick={() => navigator.clipboard.writeText(p)} className="text-[10px] font-bold text-[#7C9070] bg-white border border-[#DCD3C2] rounded px-2 py-1 shrink-0">Copier</button>
-                      </div>
-                    ))}
-                    <a href="https://educol.net" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-2 text-xs font-bold text-white px-3 py-1.5 rounded-lg" style={{ background: COLORS.moss }}>
-                      Ouvrir educol.net ↗
-                    </a>
-                    <div className="mt-2">
-                      <label className="text-xs font-semibold text-[#7C9070] cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD3C2] hover:border-[#7C9070]">
-                        <Sparkles size={12} /> Importer une ou plusieurs images
-                        <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onTransitionImageUpload(e.target.files)} />
-                      </label>
-                      {transitionImages.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {transitionImages.map((img, i) => (
-                            <div key={i} className="relative">
-                              <img src={img} alt="" className="w-14 h-14 object-cover rounded-lg border border-[#DCD3C2]" />
-                              <button onClick={() => onRemoveTransitionImage(i)} className="absolute -top-1.5 -right-1.5 bg-white border border-[#DCD3C2] rounded-full w-5 h-5 flex items-center justify-center text-[#B3A990] hover:text-red-500">
-                                <X size={11} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </SectionCard>
 
       <div className="flex justify-end pb-6">
         <button onClick={onContinue} disabled={kept.length === 0} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold disabled:opacity-40" style={{ background: COLORS.moss }}>
@@ -3278,7 +3220,7 @@ function WeeklyGridTool({ initialData }) {
   const [cells, setCells] = useState(initialData?.cells || {});
   useEffect(() => {
     if (initialData?.transitionData) {
-      setTransitionEnabled(true);
+      setTransitionEnabled(false);
       setTransitionData(initialData.transitionData);
       setTransitionImages(initialData.transitionImages || []);
     }
@@ -3991,64 +3933,6 @@ function WeeklyGridTool({ initialData }) {
             </div>
           </SectionCard></div>
 
-          <SectionCard>
-            <label className="flex items-center gap-2 cursor-pointer w-fit">
-              <input
-                type="checkbox"
-                checked={transitionEnabled}
-                onChange={(e) => setTransitionEnabled(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#7C9070]"
-              />
-              <span className="font-semibold" style={{ fontFamily: "Baloo 2, sans-serif" }}>Fiches de transition <span className="font-normal text-xs text-[#7A7362]">(coloriages et mots cachés)</span></span>
-            </label>
-            {transitionEnabled && (
-              <div className="mt-3 ml-6">
-                {loadingTransition && (
-                  <p className="text-sm text-[#7A7362] flex items-center gap-2"><Loader2 size={15} className="animate-spin" /> Génération en cours…</p>
-                )}
-                {transitionError && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{transitionError}</p>}
-                {transitionData && !transitionError && (
-                  <div className="mt-3 p-3 rounded-lg border border-[#E3DACB] bg-white">
-                    <p className="text-xs font-bold text-[#7C9070] mb-2">✓ Prêtes — s'ajouteront à l'aperçu</p>
-                    <p className="text-xs text-[#7A7362] mb-2">Mots cachés et coloriage.</p>
-                    {transitionData.imagePrompts?.length > 0 && (
-                      <div className="pt-2 border-t border-[#EDE6D8]">
-                        <p className="text-xs font-bold text-[#7A7362] mb-1">Pour un vrai coloriage illustré :</p>
-                        <p className="text-xs text-[#7A7362] mb-2">Sur educol.net, entrez une description du dessin voulu (ex. « un renard curieux dans une forêt d'automne ») pour obtenir un coloriage prêt à imprimer.</p>
-                        {transitionData.imagePrompts.map((p, i) => (
-                          <div key={i} className="flex items-center gap-2 bg-[#FBF3E4] rounded px-2 py-1 mt-1">
-                            <p className="text-xs text-[#2B2A26] italic flex-1">« {p} »</p>
-                            <button onClick={() => navigator.clipboard.writeText(p)} className="text-[10px] font-bold text-[#7C9070] bg-white border border-[#DCD3C2] rounded px-2 py-1 shrink-0">Copier</button>
-                          </div>
-                        ))}
-                        <a href="https://educol.net" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-2 text-xs font-bold text-white px-3 py-1.5 rounded-lg" style={{ background: COLORS.moss }}>
-                          Ouvrir educol.net ↗
-                        </a>
-                        <div className="mt-2">
-                          <label className="text-xs font-semibold text-[#7C9070] cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD3C2] hover:border-[#7C9070]">
-                            <Sparkles size={12} /> Importer une ou plusieurs images
-                            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleTransitionImageUpload(e.target.files)} />
-                          </label>
-                          {transitionImages.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mt-2">
-                              {transitionImages.map((img, i) => (
-                                <div key={i} className="relative">
-                                  <img src={img} alt="" className="w-14 h-14 object-cover rounded-lg border border-[#DCD3C2]" />
-                                  <button onClick={() => removeTransitionImage(i)} className="absolute -top-1.5 -right-1.5 bg-white border border-[#DCD3C2] rounded-full w-5 h-5 flex items-center justify-center text-[#B3A990] hover:text-red-500">
-                                    <X size={11} />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </SectionCard>
 
           <div className="flex justify-end pb-6">
             <button

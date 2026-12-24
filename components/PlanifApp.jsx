@@ -10,7 +10,7 @@ import Tutoriel from "./Tutoriel";
 
 // ---------- Design tokens ----------
 const COLORS = {
-  paper: "#FBF8F2",
+  paper: "#EEF3E8",
   moss: "#7C9070",
   mossDark: "#54634A",
   sun: "#7C9070",
@@ -20,7 +20,7 @@ const COLORS = {
   marine: "#54634A",
 };
 const FONT_IMPORT_URL =
-  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&family=Sniglet:wght@400;800&display=swap";
 
 // Interrupteur : bingo, cartes, cartes illustrées et images IA (OpenAI) désactivés dans PLANIF.
 const CARTES_ILLUSTREES_ACTIVES = false;
@@ -1358,7 +1358,7 @@ function Chip({ active, onClick, children, activeColor, activeTextColor }) {
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+      className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${active ? "chip-on " : ""}${
         active ? "border-transparent" : "text-[#7A7362] border-[#DCD3C2] bg-white hover:border-[#7C9070]"
       } ${active && !activeTextColor ? "text-white" : ""}`}
       style={active ? { background: activeColor || COLORS.moss, color: activeTextColor } : {}}
@@ -1754,7 +1754,7 @@ export default function App() {
   const materialList = Array.from(new Set(kept.flatMap((i) => i.materiel || [])));
 
   return (
-    <div className="min-h-screen" style={{ background: COLORS.paper, fontFamily: "Nunito, sans-serif", color: COLORS.ink }}>
+    <div className="planif-app min-h-screen" style={{ background: COLORS.paper, fontFamily: "Nunito, sans-serif", color: COLORS.ink }}>
       <style>{`
         @import url('${FONT_IMPORT_URL}');
         @media print {
@@ -1764,10 +1764,22 @@ export default function App() {
           .print-shadow-off { box-shadow: none !important; border-color: #ddd !important; }
         }
         .leaf-underline { background: transparent; height: 0; margin: 0 !important; }
+        /* Style enfantin (écran seulement : les imprimés restent sobres) */
+        @media screen {
+          .planif-app :not(.print-page):not(.print-page *) { font-family: 'Sniglet', 'Nunito', sans-serif !important; }
+          .planif-app .rounded-2xl:not(.print-page):not(.print-page *) { border-radius: 26px; background: #fff; border: 2px solid #C9D8BC; }
+          .planif-app .rounded-xl:not(.print-page *), .planif-app .rounded-lg:not(.print-page *) { border-radius: 999px; }
+          .planif-app textarea.rounded-lg, .planif-app .absolute.rounded-xl { border-radius: 18px; }
+          .planif-app button[style*="rgb(124, 144, 112)"]:not(.chip-on) { background: #A7B89A !important; color: #151515 !important; border: 2px solid #2F3B28; border-bottom-width: 5px; border-radius: 999px; }
+          .planif-app span[class*="text-[26px]"] { font-size: 21px; max-width: calc(100% - 56px); }
+          .planif-app .chip-on { background: #F6C1A0 !important; color: #2F3B28 !important; }
+          .planif-app .chip-on:nth-of-type(3n+2) { background: #C9D8BC !important; }
+          .planif-app .chip-on:nth-of-type(3n) { background: #F4DC9C !important; }
+        }
       `}</style>
 
       {/* Top bar — scrolls together with the rest of the page */}
-      <div className="no-print" style={{ background: COLORS.paper, borderBottom: "1px solid #E3DACB", borderTop: `3px solid ${COLORS.marine}` }}>
+      <div className="no-print" style={{ background: "radial-gradient(circle at 100% 0, #F6C1A0 70px, transparent 71px), #EEF3E8", borderBottom: "1px solid #E3DACB", borderTop: `3px solid ${COLORS.marine}` }}>
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
           <span className="font-bold text-[26px]" style={{ fontFamily: "Baloo 2, sans-serif", color: COLORS.mossDark }}>
             Planificateur d'activités
@@ -1787,13 +1799,13 @@ export default function App() {
                 <div className="absolute right-0 top-12 z-20 bg-white border border-[#E3DACB] rounded-xl shadow-lg py-1.5 w-56">
                   <button
                     onClick={() => { setShowTopMenu(false); setShowBiblio(true); }}
-                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#FBF8F2]"
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#EEF3E8]"
                   >
                     Ma bibliothèque
                   </button>
                   <button
                     onClick={() => { setShowTopMenu(false); window.dispatchEvent(new Event("planif-tuto")); }}
-                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#FBF8F2]"
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#EEF3E8]"
                   >
                     Revoir le tutoriel
                   </button>
@@ -1813,14 +1825,14 @@ export default function App() {
                       }
                     }}
                     disabled={openingPortal}
-                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#FBF8F2] disabled:opacity-50"
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#EEF3E8] disabled:opacity-50"
                   >
                     {openingPortal ? "..." : "Gérer mon abonnement"}
                   </button>
                   <div className="border-t border-[#EDE6D8] my-1" />
                   <button
                     onClick={async () => { await supabase.auth.signOut(); window.location.href = "/login"; }}
-                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#7A7362] hover:bg-[#FBF8F2]"
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#7A7362] hover:bg-[#EEF3E8]"
                   >
                     Se déconnecter
                   </button>
@@ -2806,7 +2818,7 @@ ${fichesHtml}
 
   return (
     <div className="print-root max-w-4xl mx-auto px-4 py-8">
-      <button onClick={onBack} className="no-print fixed bottom-6 left-6 z-50 bg-[#FBF8F2] border border-[#E3DACB] rounded-full px-4 py-2 shadow-md flex items-center gap-1.5 text-sm font-semibold text-[#7A7362] hover:text-[#7C9070] mb-4">
+      <button onClick={onBack} className="no-print fixed bottom-6 left-6 z-50 bg-[#EEF3E8] border border-[#E3DACB] rounded-full px-4 py-2 shadow-md flex items-center gap-1.5 text-sm font-semibold text-[#7A7362] hover:text-[#7C9070] mb-4">
         <ChevronLeft size={16} /> Retour
       </button>
       {isMercredi && mercredis.length > 0 && (

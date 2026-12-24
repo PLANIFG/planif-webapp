@@ -7,6 +7,7 @@ import {
   LayoutGrid, Eye, CalendarDays, GripVertical
 } from "lucide-react";
 import Tutoriel from "./Tutoriel";
+import Neige from "./Neige";
 
 // ---------- Design tokens ----------
 const COLORS = {
@@ -1764,6 +1765,7 @@ export default function App() {
 
   return (
     <div className="planif-app min-h-screen" style={{ background: COLORS.paper, fontFamily: "Nunito, sans-serif", color: COLORS.ink }}>
+      <Neige />
       <style>{`
         @import url('${FONT_IMPORT_URL}');
         @media print {

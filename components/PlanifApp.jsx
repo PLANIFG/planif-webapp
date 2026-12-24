@@ -2073,9 +2073,10 @@ function IdeesView(props) {
             </p>
           </div>
         ) : (
-          <div className="flex items-center gap-3 mb-5 mt-4">
-            <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Nombre d'idées</label>
-            <div className="flex items-center gap-1">
+          <div className="mb-5 mt-4">
+            <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Combien de groupes avez-vous ?</label>
+            <p className="text-xs text-[#7A7362] mt-1">Nous créons une idée d'activité par groupe.</p>
+            <div className="flex items-center gap-1 mt-2">
               {[1, 2, 3, 4, 5, 6].map((n) => <Chip key={n} active={count === n} onClick={() => setCount(n)}>{n}</Chip>)}
             </div>
           </div>

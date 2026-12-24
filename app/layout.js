@@ -1,4 +1,5 @@
 import "./globals.css";
+import Assistant from "../components/Assistant";
 
 const DESCRIPTION =
   "PLANIF génère en quelques clics vos activités de journée pédagogique, d'après-midi de concertation et de service de garde : horaire, rotations et fiches prêtes à imprimer. Conçu par une éducatrice, pour les éducatrices en milieu scolaire.";
@@ -35,7 +36,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr-CA">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Assistant />
+      </body>
     </html>
   );
 }

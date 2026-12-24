@@ -20,7 +20,7 @@ const COLORS = {
   marine: "#54634A",
 };
 const FONT_IMPORT_URL =
-  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&family=Sniglet:wght@400;800&display=swap";
+  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&family=Balsamiq+Sans:wght@400;700&display=swap";
 
 // Interrupteur : bingo, cartes, cartes illustrées et images IA (OpenAI) désactivés dans PLANIF.
 const CARTES_ILLUSTREES_ACTIVES = false;
@@ -1766,7 +1766,7 @@ export default function App() {
         .leaf-underline { background: transparent; height: 0; margin: 0 !important; }
         /* Style enfantin (écran seulement : les imprimés restent sobres) */
         @media screen {
-          .planif-app :not(.print-page):not(.print-page *) { font-family: 'Sniglet', 'Nunito', sans-serif !important; }
+          .planif-app :not(.print-page):not(.print-page *) { font-family: 'Balsamiq Sans', 'Nunito', sans-serif !important; }
           .planif-app .rounded-2xl:not(.print-page):not(.print-page *) { border-radius: 26px; background: #fff; border: 2px solid #8FA37E; }
           .planif-app .rounded-xl:not(.print-page *), .planif-app .rounded-lg:not(.print-page *) { border-radius: 999px; }
           .planif-app textarea.rounded-lg, .planif-app .absolute.rounded-xl { border-radius: 18px; }

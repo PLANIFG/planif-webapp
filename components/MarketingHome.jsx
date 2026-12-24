@@ -231,7 +231,7 @@ export default function MarketingHome() {
         <section className="hero">
           <div className="conteneur">
             <div className="eyebrow">Pour les éducatrices en service de garde scolaire</div>
-            <h1>Vos activités, votre matériel et vos horaires, générés en quelques clics</h1>
+            <h1>Vos activités et vos horaires, générés en quelques clics</h1>
             <p className="lead">
               Planification hebdomadaire, journées pédagogiques, après-midis de concertation et
               mercredis maternelle — un seul outil pour tout planifier.
@@ -262,11 +262,6 @@ export default function MarketingHome() {
                 <div className="icone-img"><img src="/accueil/modes.jpg" alt="4 modes de planification dans PLANIF" /></div>
                 <h3>4 modes de planification</h3>
                 <p>Journée pédagogique, après-midi de concertation, mercredi maternelle et grille hebdomadaire — chacun adapté à sa réalité.</p>
-              </div>
-              <div className="carte-fonction">
-                <div className="icone-img"><img src="/accueil/materiel.jpg" alt="Matériel généré automatiquement dans PLANIF" /></div>
-                <h3>Matériel généré automatiquement</h3>
-                <p>Bingo, cartes illustrées, quiz, collations et fiches — le matériel qui prenait des heures est prêt en un clic.</p>
               </div>
               <div className="carte-fonction">
                 <div className="icone-img"><img src="/accueil/rotation.jpg" alt="Horaire de rotation généré dans PLANIF" /></div>
@@ -335,7 +330,6 @@ export default function MarketingHome() {
                 <ul className="liste-tarif">
                   <li><span className="coche">✓</span> 20 générations par mois</li>
                   <li><span className="coche">✓</span> Les 4 modes de planification</li>
-                  <li><span className="coche">✓</span> Matériel généré automatiquement</li>
                   <li><span className="coche">✓</span> Bibliothèque de planifications</li>
                   <li><span className="coche">✓</span> Annulable en tout temps</li>
                 </ul>
@@ -349,7 +343,6 @@ export default function MarketingHome() {
                 <ul className="liste-tarif">
                   <li><span className="coche">✓</span> 200 générations par année</li>
                   <li><span className="coche">✓</span> Les 4 modes de planification</li>
-                  <li><span className="coche">✓</span> Matériel généré automatiquement</li>
                   <li><span className="coche">✓</span> Bibliothèque de planifications</li>
                   <li><span className="coche">✓</span> Facturé une seule fois par année</li>
                 </ul>

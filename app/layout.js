@@ -1,7 +1,7 @@
 import "./globals.css";
 
 const DESCRIPTION =
-  "PLANIF génère en quelques clics vos activités de journée pédagogique, d'après-midi de concertation et de service de garde : horaire, rotations, liste de matériel et fiches prêtes à imprimer. Conçu par une éducatrice, pour les éducatrices en milieu scolaire.";
+  "PLANIF génère en quelques clics vos activités de journée pédagogique, d'après-midi de concertation et de service de garde : horaire, rotations et fiches prêtes à imprimer. Conçu par une éducatrice, pour les éducatrices en milieu scolaire.";
 
 export const metadata = {
   metadataBase: new URL("https://planif.net"),

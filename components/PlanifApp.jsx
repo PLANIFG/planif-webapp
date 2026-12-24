@@ -34,6 +34,9 @@ const PREPARATION_NIVEAUX = {
   legere: { label: "Préparation légère", court: "Légère", bg: "#FFF3D6", fg: "#8A6410", border: "#F0DDA6", points: 1 },
   elaboree: { label: "Préparation élaborée", court: "Élaborée", bg: "#FBE4DA", fg: "#A5432B", border: "#F0C7B6", points: 2 },
 };
+// Matériel généré (bingo, cartes, quiz, collations, documents) : retiré de PLANIF.
+const MATERIEL_GENERE_ACTIF = false;
+
 const MATERIEL_CONSIGNE = `RÈGLE MATÉRIEL : ne propose JAMAIS d'activité qui nécessite de préparer du matériel, ni de découper ou de plastifier quoi que ce soit (bingo, cartes, jetons, étiquettes, gabarits, pièces de casse-tête, bricolage à préparer à l'avance, etc.). Les fiches à imprimer et à utiliser telles quelles sont acceptées, par exemple un questionnaire, une fiche d'information ou une feuille de réponses. Pour le reste, privilégie le matériel de base (papier, crayons, ballons, objets du quotidien), le jeu en mouvement ou verbal.`;
 
 // Accepte les variantes que l'IA peut renvoyer (accents, majuscules, « aucun »…).
@@ -536,6 +539,7 @@ function WordSearchPrintPage({ wordSearch, theme }) {
 // d'accents/majuscules (ex. "Bingo des aliments", "BINGO nature").
 // Bingo désactivé dans PLANIF (matériel à préparer).
 function activiteNecessiteBingo(nom) {
+  if (!MATERIEL_GENERE_ACTIF) return false;
   if (!CARTES_ILLUSTREES_ACTIVES) return false;
   const norm = String(nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return norm.includes("bingo");
@@ -586,6 +590,7 @@ function BingoPrintPage({ nomActivite, theme, mots }) {
 // sans distinction d'accents/majuscules. Distinct des cartes ILLUSTRÉES
 // (voir plus bas) — un même matériel ne déclenche que l'un ou l'autre.
 function activiteNecessiteCartes(materiel) {
+  if (!MATERIEL_GENERE_ACTIF) return false;
   // Désactivée : "carte" génère maintenant toujours de vraies images
   // (voir activiteNecessiteCartesIllustrees) plutôt qu'une liste de texte.
   return false;
@@ -608,6 +613,7 @@ function motPresent(texteNormalise, motCle) {
 }
 
 function activiteNecessiteCartesIllustrees(materiel) {
+  if (!MATERIEL_GENERE_ACTIF) return false;
   if (!CARTES_ILLUSTREES_ACTIVES) return false;
   return (materiel || []).some((m) => {
     const norm = String(m || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -773,6 +779,7 @@ function PhotoResultatPrintPage({ nomActivite, image }) {
   );
 }
 function activiteNecessiteCollation(nom, materiel) {
+  if (!MATERIEL_GENERE_ACTIF) return false;
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (norm(nom).includes("collation")) return true;
   return (materiel || []).some((m) => norm(m).includes("collation"));
@@ -816,6 +823,7 @@ const MATERIEL_GENERE_MOTS_CLES = [
   "certificat", "gabarit", "modele", "modèle", "recette", "affiche", "pictogramme",
 ];
 function activiteNecessiteMaterielGenere(materiel) {
+  if (!MATERIEL_GENERE_ACTIF) return [];
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const dejaCouvert = (s) => {
     const n = norm(s);
@@ -898,6 +906,7 @@ function MaterielGenerePrintPage({ nomActivite, itemMateriel, data }) {
 // ---------- Matériel détecté automatiquement (quiz vrai ou faux) ----------
 // Repère si "quiz" apparaît dans le nom ou le matériel d'une activité.
 function activiteNecessiteQuiz(nom, materiel) {
+  if (!MATERIEL_GENERE_ACTIF) return false;
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (norm(nom).includes("quiz")) return true;
   return (materiel || []).some((m) => norm(m).includes("quiz"));

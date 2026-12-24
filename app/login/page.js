@@ -30,7 +30,7 @@ export default function LoginPage() {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) throw error;
-      setMessage("Un lien de réinitialisation a été envoyé à votre courriel.");
+      setMessage("Un lien de réinitialisation a été envoyé à votre courriel. Vous ne le voyez pas ? Regardez dans vos courriels indésirables.");
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");
     } finally {
@@ -61,7 +61,7 @@ export default function LoginPage() {
           window.location.href = suite;
           return;
         }
-        setMessage("Compte créé ! Cliquez sur le lien envoyé à votre courriel. Si on vous le demande, connectez-vous ensuite.");
+        setMessage("Compte créé ! Cliquez sur le lien envoyé à votre courriel. Si on vous le demande, connectez-vous ensuite. Vous ne le voyez pas ? Regardez dans vos courriels indésirables.");
       }
     } catch (err) {
       setError(err.message || "Une erreur est survenue.");

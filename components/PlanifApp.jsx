@@ -1950,6 +1950,7 @@ function IdeesView(props) {
   } = props;
 
   const [newLieu, setNewLieu] = useState("");
+  const [persoLieux, setPersoLieux] = useState(false);
   const [editingLieu, setEditingLieu] = useState(null);
 
   return (
@@ -2007,6 +2008,7 @@ function IdeesView(props) {
                 >
                   <span className="inline-flex items-center gap-1.5">
                     {l}
+                    {persoLieux && (<>
                     <Pencil
                       size={11}
                       onClick={(e) => { e.stopPropagation(); setEditingLieu(l); }}
@@ -2017,12 +2019,17 @@ function IdeesView(props) {
                       onClick={(e) => { e.stopPropagation(); removeLieuOption(l); }}
                       className="opacity-50 hover:opacity-100 hover:text-red-500"
                     />
+                    </>)}
                   </span>
                 </Chip>
               </div>
             )
           )}
         </div>
+        <button type="button" onClick={() => setPersoLieux((v) => !v)} className="block mt-2 text-sm font-semibold underline text-[#7C9070]">
+          {persoLieux ? "Terminer la personnalisation" : "Personnaliser les lieux"}
+        </button>
+        {persoLieux && (
         <div className="flex items-center gap-2 mt-2">
           <TextField
             value={newLieu}
@@ -2039,6 +2046,7 @@ function IdeesView(props) {
             <Plus size={14} /> Ajouter
           </button>
         </div>
+        )}
         <div className="mb-2" />
 
         {isMercredi ? (
@@ -3772,7 +3780,7 @@ function WeeklyGridTool({ initialData }) {
         <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
           <Tutoriel nom="semaine" etapes={[
             { cible: "s-entete", titre: "Commencez par le thème", texte: "Remplissez l'en-tête. Pour le thème, choisissez dans la liste ou écrivez le vôtre." },
-            { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Ajustez les jours et indiquez le lieu de chacun." },
+            { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Facultatif : ouvrez cette section pour changer les jours ou les lieux." },
             { cible: "s-periodes", titre: "Générez", texte: "Cochez les périodes voulues, puis touchez le bouton Générer." },
             { cible: "s-grille", titre: "Votre grille", texte: "Chaque case se modifie ou se régénère." },
           ]} />
@@ -3815,7 +3823,10 @@ function WeeklyGridTool({ initialData }) {
             </div>
           </SectionCard></div>
 
-          <div data-tuto="s-jours"><SectionCard>
+          <details data-tuto="s-jours">
+            <summary className="cursor-pointer bg-white border border-[#E3DACB] rounded-xl px-4 py-3 text-sm font-semibold mb-2" style={{ color: COLORS.mossDark }}>
+              Personnaliser les jours et les lieux
+            </summary><SectionCard>
             <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Jours</h3>
             <div className="space-y-2">
               {jours.map((j, idx) => (
@@ -3849,7 +3860,7 @@ function WeeklyGridTool({ initialData }) {
             >
               {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : "Enregistrer les lieux"}
             </button>
-          </SectionCard></div>
+          </SectionCard></details>
 
           <div data-tuto="s-periodes"><SectionCard>
             <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Périodes — cochez celles à générer</h3>

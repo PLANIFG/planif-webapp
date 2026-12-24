@@ -73,24 +73,25 @@ export default function SubscribePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "#FBF8F2" }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "radial-gradient(circle at 100% 0, #D97F52 70px, transparent 71px), #E1E9D8", fontFamily: "'Balsamiq Sans', sans-serif" }}>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap');`}</style>
       <div className="w-full max-w-md text-center">
         {/* Lien de sortie — toujours accessible, pour ne jamais coincer
             une personne qui a changé d'idée sur cette page. */}
         <div className="mb-4 text-right">
           {!checkingAuth && user ? (
-            <button onClick={handleSignOut} className="text-sm text-[#7A7362] hover:underline">
+            <button onClick={handleSignOut} className="text-sm text-[#4d5c45] hover:underline">
               Se déconnecter
             </button>
           ) : (
-            <a href="/" className="text-sm text-[#7A7362] hover:underline">
+            <a href="/" className="text-sm text-[#4d5c45] hover:underline">
               ← Retour à l'accueil
             </a>
           )}
         </div>
 
-        <h1 className="text-2xl font-bold mb-1" style={{ color: "#2A4E3B" }}>Choisissez votre abonnement</h1>
-        <p className="text-sm text-[#7A7362] mb-6">
+        <h1 className="text-2xl font-bold mb-1" style={{ color: "#2F3B28" }}>Choisissez votre abonnement</h1>
+        <p className="text-sm text-[#4d5c45] mb-6">
           Accès complet à PLANIF. Essai gratuit de 7 jours (5 générations) pour essayer avant de vous engager.
           Une carte est requise pour démarrer l'essai, mais elle n'est débitée qu'à la fin des 7 jours si vous
           ne l'annulez pas.
@@ -100,30 +101,30 @@ export default function SubscribePage() {
           <button
             onClick={() => choose("monthly")}
             disabled={loading !== null}
-            className="bg-white border border-[#E3DACB] rounded-2xl p-5 text-left hover:border-[#3C6E52] disabled:opacity-50"
+            className="bg-white border border-[#8FA37E] rounded-[26px] border-2 p-5 text-left hover:border-[#B85C32] disabled:opacity-50"
           >
             <div className="flex items-baseline justify-between">
-              <span className="font-bold text-lg" style={{ color: "#2A4E3B" }}>Mensuel{prices ? ` — ${formatPrice(prices.monthly)}/mois` : ""}</span>
-              <span className="text-sm text-[#7A7362]">{loading === "monthly" ? "..." : "Choisir →"}</span>
+              <span className="font-bold text-lg" style={{ color: "#2F3B28" }}>Mensuel{prices ? ` — ${formatPrice(prices.monthly)}/mois` : ""}</span>
+              <span className="text-sm text-[#4d5c45]">{loading === "monthly" ? "..." : "Choisir →"}</span>
             </div>
-            <p className="text-sm text-[#7A7362] mt-1">Facturé chaque mois, annulable en tout temps. 20 générations par mois.</p>
+            <p className="text-sm text-[#4d5c45] mt-1">Facturé chaque mois, annulable en tout temps. 20 générations par mois.</p>
           </button>
           <button
             onClick={() => choose("annual")}
             disabled={loading !== null}
-            className="bg-white border-2 rounded-2xl p-5 text-left disabled:opacity-50"
-            style={{ borderColor: "#3C6E52" }}
+            className="bg-white border-2 rounded-[26px] border-2 p-5 text-left disabled:opacity-50"
+            style={{ borderColor: "#B85C32" }}
           >
             <div className="flex items-baseline justify-between">
-              <span className="font-bold text-lg" style={{ color: "#2A4E3B" }}>Annuel{prices ? ` — ${formatPrice(prices.annual)}/an` : ""}</span>
-              <span className="text-sm" style={{ color: "#3C6E52" }}>{loading === "annual" ? "..." : "Choisir →"}</span>
+              <span className="font-bold text-lg" style={{ color: "#2F3B28" }}>Annuel{prices ? ` — ${formatPrice(prices.annual)}/an` : ""}</span>
+              <span className="text-sm" style={{ color: "#B85C32" }}>{loading === "annual" ? "..." : "Choisir →"}</span>
             </div>
-            <p className="text-sm text-[#7A7362] mt-1">Facturé une fois par année — meilleure valeur. 200 générations par année.</p>
+            <p className="text-sm text-[#4d5c45] mt-1">Facturé une fois par année — meilleure valeur. 200 générations par année.</p>
           </button>
         </div>
 
         {!checkingAuth && !user && (
-          <p className="text-xs text-[#B3A990] mt-6">
+          <p className="text-xs text-[#4d5c45] mt-6">
             Vous devrez créer un compte ou vous connecter pour finaliser votre abonnement.
           </p>
         )}

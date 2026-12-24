@@ -364,7 +364,7 @@ export default function LoginPage() {
 
             <div className="beneficies">
               <div className="item">Conception d&apos;activités complètes</div>
-              <div className="item">Horaire et liste de matériel créés en quelques clics</div>
+              <div className="item">Horaire créé en quelques clics</div>
               <div className="item">Contenu pédagogique prêt à imprimer</div>
               <div className="item">Un outil simple et efficace pour rentabiliser votre temps</div>
             </div>

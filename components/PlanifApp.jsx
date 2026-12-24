@@ -1908,7 +1908,9 @@ export default function App() {
 }
 
 // Thèmes proposés dans le menu déroulant ; le champ libre reste disponible.
-const THEMES_SUGGERES = ["Noël", "Pâques", "Alimentation", "Hiver", "Pirates", "Espace", "Jungle", "Sciences", "Cirque", "Saint-Valentin", "Cabane à sucre"];
+const THEMES_SUGGERES = [
+  "Alimentation", "Amitié", "Animaux", "Arc-en-ciel", "Automne", "Cabane à sucre", "Camping", "Carnaval", "Châteaux et chevaliers", "Cirque", "Contes", "Cuisine", "Détective", "Dinosaures", "Écologie", "Émotions", "Espace", "Été", "Ferme", "Fête des Mères", "Fête des Pères", "Halloween", "Hiver", "Insectes", "Jeux olympiques", "Jungle", "Magie", "Métiers", "Musique", "Neige", "Noël", "Océan", "Pâques", "Pirates", "Printemps", "Rentrée", "Saint-Valentin", "Sciences", "Sports", "Super-héros", "Voyage autour du monde",
+];
 
 function ThemesSuggeres({ theme, setTheme }) {
   return (

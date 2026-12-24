@@ -4210,6 +4210,9 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
   const [editingId, setEditingId] = useState(null);
   const [drafts, setDrafts] = useState({}); // { [itemId]: payload modifiable }
   const [savingEditId, setSavingEditId] = useState(null);
+  const [recherche, setRecherche] = useState("");
+  const [filtre, setFiltre] = useState("tout"); // tout | semaine | journee
+  const [aSupprimer, setASupprimer] = useState(null);
 
   const startEdit = (item) => {
     setDrafts((cur) => ({ ...cur, [item.id]: JSON.parse(JSON.stringify(item.payload || {})) }));
@@ -4253,6 +4256,18 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
     await supabase.from("user_settings").upsert({ user_id: user.id, library_name: name, updated_at: new Date().toISOString() });
   };
 
+  const estSemaine = (p) => p?.type === "semaine" || Array.isArray(p?.jours);
+  const simplifier = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // La recherche couvre le titre, le thème et le nom des activités.
+  const visibles = items.filter((it) => {
+    const p = it.payload || {};
+    if (filtre !== "tout" && estSemaine(p) !== (filtre === "semaine")) return false;
+    const texte = [it.title, p.theme,
+      ...(Array.isArray(p.kept) ? p.kept.map((a) => a?.nom) : []),
+      ...Object.values(p.cells || {}).map((c) => c?.activite)].join(" ");
+    return simplifier(texte).includes(simplifier(recherche).trim());
+  });
+
   const removeItem = async (id) => {
     setItems((cur) => cur.filter((i) => i.id !== id));
     await supabase.from("library_items").delete().eq("id", id);
@@ -4284,8 +4299,33 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
           Aucune planification enregistrée pour l'instant. Depuis l'aperçu imprimable, cliquez « Enregistrer dans ma bibliothèque » pour en ajouter une.
         </p>
       ) : (
+        <>
+        <div className="space-y-2 max-w-md">
+          <input
+            type="search"
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Chercher un titre, un thème, une activité"
+            aria-label="Chercher dans la bibliothèque"
+            className="w-full bg-white border border-[#DCD3C2] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#7C9070]"
+          />
+          <div className="flex gap-2">
+            {[["tout", "Tout"], ["semaine", "Semaines"], ["journee", "Journées"]].map(([val, nom]) => (
+              <button
+                key={val}
+                onClick={() => setFiltre(val)}
+                aria-pressed={filtre === val}
+                className="text-xs font-bold px-3 py-1.5 rounded-full border border-[#8FA37E]"
+                style={filtre === val ? { background: "#5E7350", color: "#fff" } : { background: "#fff", color: COLORS.mossDark }}
+              >
+                {nom}
+              </button>
+            ))}
+          </div>
+        </div>
+        {visibles.length === 0 && <p className="text-sm text-[#7A7362]">Aucune planification ne correspond.</p>}
         <div className="grid sm:grid-cols-2 gap-4">
-          {items.map((item) => {
+          {visibles.map((item) => {
             const isOpen = expandedId === item.id;
             const isEditing = editingId === item.id;
             const p = isEditing ? (drafts[item.id] || item.payload || {}) : (item.payload || {});
@@ -4297,7 +4337,14 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
               <div key={item.id} className={`bg-white border border-[#E3DACB] rounded-2xl p-4 ${isOpen ? "sm:col-span-2" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="font-bold" style={{ fontFamily: "Baloo 2, sans-serif", color: COLORS.mossDark }}>{item.title}</h4>
-                  <button onClick={() => removeItem(item.id)} className="text-[#B3A990] hover:text-[#10192B] shrink-0"><Trash2 size={14} /></button>
+                  {aSupprimer === item.id ? (
+                    <span className="flex items-center gap-2 shrink-0 text-xs font-bold">
+                      <button onClick={() => { setASupprimer(null); removeItem(item.id); }} className="text-white px-2.5 py-1 rounded-full" style={{ background: "#B85C32" }}>Supprimer</button>
+                      <button onClick={() => setASupprimer(null)} className="text-[#7A7362]">Annuler</button>
+                    </span>
+                  ) : (
+                    <button onClick={() => setASupprimer(item.id)} aria-label="Supprimer" className="text-[#7A7362] hover:text-[#10192B] shrink-0 p-1"><Trash2 size={16} /></button>
+                  )}
                 </div>
                 <p className="text-xs text-[#7A7362] mt-1">
                   Enregistrée le {new Date(item.created_at).toLocaleDateString("fr-CA")}
@@ -4324,7 +4371,7 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
                       className="text-xs font-semibold text-[#7A7362] flex items-center gap-1"
                       title="Recharger cette planification dans l'éditeur complet pour la retravailler"
                     >
-                      <RefreshCw size={11} /> Reprendre
+                      <RefreshCw size={11} /> Réutiliser
                     </button>
                   )}
                   {isOpen && isEditing && (
@@ -4564,6 +4611,7 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
             );
           })}
         </div>
+        </>
       )}
     </div>
   );

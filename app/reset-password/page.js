@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import ChampMotDePasse from "../../components/ChampMotDePasse";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -31,8 +32,7 @@ export default function ResetPasswordPage() {
         <h2 style={{ fontFamily: "Baloo 2, sans-serif", fontSize: 24, color: "#3C6E52", marginBottom: 20, textAlign: "center" }}>
           Nouveau mot de passe
         </h2>
-        <input
-          type="password"
+        <ChampMotDePasse
           required
           minLength={6}
           placeholder="Nouveau mot de passe"

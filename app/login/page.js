@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import ChampMotDePasse from "../../components/ChampMotDePasse";
 
 export default function LoginPage() {
   const [mode, setMode] = useState("login"); // login | signup
@@ -391,8 +392,7 @@ export default function LoginPage() {
               </div>
               <div className="champ">
                 <label>Mot de passe</label>
-                <input
-                  type="password"
+                <ChampMotDePasse
                   required
                   minLength={6}
                   placeholder="••••••••"

@@ -19,28 +19,14 @@ export default function LoginPage() {
     if (p === "monthly" || p === "annual") setPlan(p);
   }, []);
 
-  const feuilles = useMemo(() => {
-    const couleurs = [
-      { fond: "#D8935B", nervure: "#B5763C" },
-      { fond: "#C4713B", nervure: "#8F5426" },
-      { fond: "#E6B85C", nervure: "#B5883A" },
-      { fond: "#A3644A", nervure: "#7A4732" },
-    ];
-    const n = 9;
-    return Array.from({ length: n }).map((_, i) => {
-      const c = couleurs[Math.floor(Math.random() * couleurs.length)];
-      return {
-        id: i,
-        fond: c.fond,
-        nervure: c.nervure,
-        taille: 14 + Math.round(Math.random() * 8),
-        gauche: Math.round((i / n) * 100 + Math.random() * 8),
-        duree: (6 + Math.random() * 4).toFixed(1),
-        delai: (Math.random() * 6).toFixed(1),
-        balanceDuree: (2 + Math.random() * 1.5).toFixed(1),
-      };
-    });
-  }, []);
+  const flocons = useMemo(() => Array.from({ length: 30 }).map((_, i) => ({
+    id: i,
+    taille: 4 + Math.round(Math.random() * 6),
+    gauche: Math.round((i / 30) * 100 + Math.random() * 3),
+    duree: (6 + Math.random() * 6).toFixed(1),
+    delai: (-Math.random() * 12).toFixed(1), // négatif : il neige dès l'ouverture
+    balanceDuree: (2 + Math.random() * 2).toFixed(1),
+  })), []);
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
@@ -133,12 +119,13 @@ export default function LoginPage() {
           position: relative;
           overflow: hidden;
         }
-        .feuilles-automne{
+        .neige{
           position: absolute;
           inset: 0;
           pointer-events: none;
         }
-        .feuille{
+        .flocon{
+          display:block; border-radius:50%; background:#fff; opacity:0.85;
           position: absolute;
           top: -24px;
           animation: tomber linear infinite, balancer ease-in-out infinite;
@@ -332,30 +319,19 @@ export default function LoginPage() {
 
       <div className="planif-login-root">
         <div className="panneau-marque">
-          <div className="feuilles-automne" aria-hidden="true">
-            {feuilles.map((f) => (
-              <svg
+          <div className="neige" aria-hidden="true">
+            {flocons.map((f) => (
+              <span
                 key={f.id}
-                className="feuille"
-                width={f.taille}
-                height={f.taille}
-                viewBox="0 0 16 16"
+                className="flocon"
                 style={{
+                  width: f.taille,
+                  height: f.taille,
                   left: `${f.gauche}%`,
                   animationDuration: `${f.duree}s, ${f.balanceDuree}s`,
                   animationDelay: `${f.delai}s, ${f.delai}s`,
                 }}
-              >
-                <path d="M8 1c3 2 6 5 6 8a6 6 0 0 1-12 0c0-3 3-6 6-8z" fill={f.fond} />
-                <path
-                  d="M8 2.5v10.5M8 6l-3 1.5M8 6l3 1.5M8 9l-2.5 1.5M8 9l2.5 1.5"
-                  stroke={f.nervure}
-                  strokeWidth="0.6"
-                  strokeLinecap="round"
-                  fill="none"
-                  opacity="0.6"
-                />
-              </svg>
+              />
             ))}
           </div>
 

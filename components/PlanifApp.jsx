@@ -1900,6 +1900,24 @@ export default function App() {
   );
 }
 
+// Repère des 3 étapes, pour guider la première visite.
+function GuideEtapes({ etapes }) {
+  return (
+    <div className="no-print">
+      <ol className="flex flex-wrap gap-2">
+        {etapes.map((e, i) => (
+          <li key={e.label} className="flex items-center gap-2 bg-white border border-[#E3DACB] rounded-full pl-1.5 pr-3 py-1.5 text-sm font-semibold text-[#2B2A26]">
+            <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white" style={{ background: e.fait ? COLORS.moss : "#B3A990" }}>
+              {e.fait ? "✓" : i + 1}
+            </span>
+            {e.label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function TabBtn({ active, onClick, icon: Icon, children }) {
   return (
     <button onClick={onClick} className={`px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-colors ${active ? "bg-white shadow-sm text-[#2B2A26]" : "text-[#7A7362]"}`}>
@@ -1937,6 +1955,12 @@ function IdeesView(props) {
           puis gardez les activités qui composeront la journée.
         </p>
       </div>
+
+      <GuideEtapes etapes={[
+        { label: "Écrivez un thème", fait: !!theme.trim() },
+        { label: "Choisissez les lieux", fait: lieux.length > 0 },
+        { label: "Générez", fait: ideas.length > 0 },
+      ]} />
 
       <SectionCard>
         <div className="mb-4">
@@ -2051,6 +2075,7 @@ function IdeesView(props) {
           {loading && <Loader2 size={16} className="animate-spin" />}
           {loading ? "Génération en cours…" : "Générer des idées"}
         </button>
+        {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Écrivez d'abord un thème pour activer le bouton.</p>}
         {error && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
       </SectionCard>
 
@@ -3742,6 +3767,12 @@ function WeeklyGridTool({ initialData }) {
             </p>
           </div>
 
+          <GuideEtapes etapes={[
+            { label: "Écrivez un thème", fait: !!theme.trim() },
+            { label: "Cochez les périodes", fait: selectedPeriodes.length > 0 },
+            { label: "Générez", fait: Object.values(cells).some((c) => c?.activite?.trim()) },
+          ]} />
+
           <SectionCard>
             <div className="grid sm:grid-cols-2 gap-3 mb-3">
               <div>
@@ -3831,6 +3862,7 @@ function WeeklyGridTool({ initialData }) {
               {loadingWeek && <Loader2 size={16} className="animate-spin" />}
               {loadingWeek ? "Génération en cours…" : `Générer pour ${selectedPeriodes.length} période${selectedPeriodes.length > 1 ? "s" : ""} × ${jours.length} jours`}
             </button>
+            {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Écrivez d'abord un thème (en haut) pour activer le bouton.</p>}
             {error && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
           </SectionCard>
 

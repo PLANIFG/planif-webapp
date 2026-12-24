@@ -96,18 +96,18 @@ export default function LoginPage() {
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
-        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap"
         rel="stylesheet"
       />
       <style>{`
         .planif-login-root{
-          --papier: #FBF8F2;
+          --papier: #E1E9D8;
           --carte: #FFFFFF;
-          --encre: #7C9070;
-          --encre-claire: #A3B399;
-          --dore: #54634A;
-          --dore-fonce: #3A4633;
-          font-family: 'Nunito', sans-serif;
+          --encre: #5E7350;
+          --encre-claire: #7E9270;
+          --dore: #5E7350;
+          --dore-fonce: #2F3B28;
+          font-family: 'Balsamiq Sans', sans-serif;
           color: var(--encre);
           display:flex;
           flex-direction: column;
@@ -115,6 +115,10 @@ export default function LoginPage() {
           position: relative;
         }
         .planif-login-root *{ box-sizing: border-box; }
+        .planif-login-root .logo-titre{ filter: brightness(.6); }
+        .planif-login-root .carte{ border-radius: 26px !important; }
+        .planif-login-root .champ input{ border-radius: 999px !important; }
+        .planif-login-root .btn-connexion{ border-radius: 999px !important; border: 2px solid #2F3B28 !important; border-bottom-width: 5px !important; }
         .panneau-marque{
           background: var(--encre);
           background-image:
@@ -153,7 +157,7 @@ export default function LoginPage() {
           position: relative;
         }
         .contenu-marque h1{
-          font-family:'Baloo 2', sans-serif;
+          font-family:'Balsamiq Sans', sans-serif;
           font-weight:700;
           font-size: clamp(26px, 5vw, 34px);
           line-height: 1.2;
@@ -198,7 +202,7 @@ export default function LoginPage() {
           margin-bottom: 10px;
         }
         .titre-connexion h2{
-          font-family:'Baloo 2', sans-serif;
+          font-family:'Balsamiq Sans', sans-serif;
           font-weight:500;
           font-size: 26px;
           color: var(--encre);
@@ -231,7 +235,7 @@ export default function LoginPage() {
           border-radius: 6px;
           border: 1.5px solid #E4DDCC;
           background: #FFFFFF;
-          font-family:'Nunito', sans-serif;
+          font-family:'Balsamiq Sans', sans-serif;
           font-size: 14px;
           color: var(--encre);
           outline: none;
@@ -252,7 +256,7 @@ export default function LoginPage() {
           border: none;
           cursor: pointer;
           padding: 0;
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Balsamiq Sans', sans-serif;
         }
         .ligne-oubli button:hover{ text-decoration: underline; }
         .ligne-oubli button:disabled{ opacity: 0.5; cursor: default; }
@@ -263,7 +267,7 @@ export default function LoginPage() {
           border:none;
           background: var(--dore);
           color: var(--papier);
-          font-family:'Nunito', sans-serif;
+          font-family:'Balsamiq Sans', sans-serif;
           font-weight:600;
           font-size: 15px;
           cursor:pointer;
@@ -285,7 +289,7 @@ export default function LoginPage() {
           border: none;
           cursor: pointer;
           font-size: 13.5px;
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Balsamiq Sans', sans-serif;
           padding: 0;
         }
         .creer-compte button:hover{ text-decoration: underline; }

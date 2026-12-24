@@ -8,30 +8,30 @@ export default function MarketingHome() {
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
-        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap"
         rel="stylesheet"
       />
       <style dangerouslySetInnerHTML={{ __html: `
         .planif-accueil{
-          --papier: #FBF8F2;
+          --papier: #E1E9D8;
           --carte: #FFFFFF;
-          --encre: #7C9070;
-          --encre-claire: #A3B399;
-          --dore: #54634A;
-          --dore-fonce: #3A4633;
-          font-family: 'Nunito', sans-serif;
+          --encre: #5E7350;
+          --encre-claire: #7E9270;
+          --dore: #5E7350;
+          --dore-fonce: #2F3B28;
+          font-family: 'Balsamiq Sans', sans-serif;
           color: var(--dore-fonce);
           background: var(--papier);
           line-height: 1.5;
         }
         .planif-accueil *{ box-sizing: border-box; }
-        .planif-accueil h1, .planif-accueil h2, .planif-accueil h3{ font-family:'Baloo 2', sans-serif; }
+        .planif-accueil h1, .planif-accueil h2, .planif-accueil h3{ font-family:'Balsamiq Sans', sans-serif; }
         .planif-accueil a{ color: inherit; }
         .planif-accueil .conteneur{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
 
         .planif-accueil header{
           position: sticky; top:0; z-index: 50;
-          background: rgba(251,248,242,0.94);
+          background: rgba(225,233,216,0.94);
           backdrop-filter: blur(6px);
           border-bottom: 1px solid rgba(84,99,74,0.1);
         }
@@ -40,12 +40,12 @@ export default function MarketingHome() {
           padding: 14px 0;
         }
         .planif-accueil .marque{ display:flex; align-items:center; gap:10px; text-decoration:none; }
-        .planif-accueil .marque img{ height: 32px; width:auto; display:block; }
+        .planif-accueil .marque img{ height: 32px; width:auto; display:block; filter: brightness(.6); }
         .planif-accueil .nav-liens{ display:flex; align-items:center; gap: 28px; }
         .planif-accueil .nav-liens a{ font-size:14.5px; font-weight:700; text-decoration:none; color: var(--encre); }
         .planif-accueil .nav-liens a:hover{ color: var(--dore-fonce); }
         .planif-accueil .btn-nav-connexion{
-          padding: 9px 18px; border-radius: 8px; background: var(--dore); color: var(--papier) !important;
+          padding: 9px 18px; border-radius: 999px; background: var(--dore); color: var(--papier) !important;
           font-weight:700; font-size:14px; text-decoration:none; white-space:nowrap;
         }
         .planif-accueil .btn-nav-connexion:hover{ background: var(--dore-fonce); }
@@ -75,17 +75,17 @@ export default function MarketingHome() {
           max-width: 760px; margin: 0 auto 20px;
         }
         .planif-accueil .hero p.lead{
-          font-size: 17px; color: #6b7d72; max-width: 560px; margin: 0 auto 34px;
+          font-size: 17px; color: #4d5c45; max-width: 560px; margin: 0 auto 34px;
         }
         .planif-accueil .cta-groupe{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom: 18px; }
         .planif-accueil .btn-primaire{
-          padding: 15px 30px; border-radius: 8px; background: var(--dore); color: var(--papier);
+          padding: 15px 30px; border-radius: 999px; background: var(--dore); color: var(--papier);
           font-weight:800; font-size:15.5px; text-decoration:none; box-shadow: 0 14px 30px -14px rgba(58,70,51,0.5);
           border:none; cursor:pointer; display:inline-block;
         }
         .planif-accueil .btn-primaire:hover{ background: var(--dore-fonce); }
         .planif-accueil .btn-secondaire{
-          padding: 15px 30px; border-radius: 8px; background: transparent; color: var(--dore-fonce);
+          padding: 15px 30px; border-radius: 999px; background: transparent; color: var(--dore-fonce);
           font-weight:700; font-size:15.5px; text-decoration:none; border: 1.5px solid rgba(84,99,74,0.3);
         }
         .planif-accueil .btn-secondaire:hover{ border-color: var(--dore); }
@@ -98,7 +98,7 @@ export default function MarketingHome() {
         .planif-accueil .apercu-visuel .barre-fenetre{
           background: var(--encre); padding: 10px 16px; display:flex; gap:6px;
         }
-        .planif-accueil .apercu-visuel .barre-fenetre span{ width:10px; height:10px; border-radius:50%; background: rgba(251,248,242,0.35); }
+        .planif-accueil .apercu-visuel .barre-fenetre span{ width:10px; height:10px; border-radius:50%; background: rgba(225,233,216,0.35); }
         .planif-accueil .apercu-visuel .corps{
           background: var(--carte); max-height: 520px; overflow: hidden; position: relative;
         }
@@ -111,7 +111,7 @@ export default function MarketingHome() {
         .planif-accueil section{ padding: 60px 0; }
         .planif-accueil .titre-section{ text-align:center; max-width: 560px; margin: 0 auto 42px; }
         .planif-accueil .titre-section h2{ font-size: clamp(23px,3vw,30px); font-weight:700; color: var(--dore-fonce); margin-bottom:12px; }
-        .planif-accueil .titre-section p{ color: #6b7d72; font-size:15.5px; }
+        .planif-accueil .titre-section p{ color: #4d5c45; font-size:15.5px; }
 
         .planif-accueil .grille-fonctions{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
         .planif-accueil .carte-fonction{
@@ -123,7 +123,7 @@ export default function MarketingHome() {
         }
         .planif-accueil .carte-fonction .icone-img img{ width:100%; height:100%; object-fit:cover; object-position: top; display:block; }
         .planif-accueil .carte-fonction h3{ font-size:16px; font-weight:700; margin-bottom:8px; color: var(--dore-fonce); }
-        .planif-accueil .carte-fonction p{ font-size:14px; color: #6b7d72; line-height:1.55; }
+        .planif-accueil .carte-fonction p{ font-size:14px; color: #4d5c45; line-height:1.55; }
 
         .planif-accueil .section-demo{ padding: 20px 0 60px; }
         .planif-accueil .demo-mise-en-page{
@@ -131,7 +131,7 @@ export default function MarketingHome() {
         }
         .planif-accueil .demo-texte{ max-width: 380px; }
         .planif-accueil .demo-texte h2{ font-size: clamp(21px,2.8vw,27px); font-weight:700; color: var(--dore-fonce); margin-bottom:14px; }
-        .planif-accueil .demo-texte p{ color:#6b7d72; font-size:15px; margin-bottom:0; }
+        .planif-accueil .demo-texte p{ color:#4d5c45; font-size:15px; margin-bottom:0; }
         .planif-accueil .demo-telephone{
           width: 260px; border-radius: 30px; overflow:hidden; background:#000;
           box-shadow: 0 40px 70px -30px rgba(58,70,51,0.4); border: 6px solid var(--dore-fonce);
@@ -144,7 +144,7 @@ export default function MarketingHome() {
           text-align:center;
         }
         .planif-accueil .bandeau-mission h2{ font-size: clamp(19px,2.6vw,26px); margin-bottom:14px; color: var(--papier); }
-        .planif-accueil .bandeau-mission p{ color: rgba(251,248,242,0.9); max-width:600px; margin: 0 auto; font-size:15px; }
+        .planif-accueil .bandeau-mission p{ color: rgba(225,233,216,0.9); max-width:600px; margin: 0 auto; font-size:15px; }
         .planif-accueil .bandeau-mission .signature{ margin-top:18px; font-weight:800; color: #F2D48A; font-size:14.5px; }
 
         .planif-accueil .grille-tarifs{ display:grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 780px; margin: 0 auto; }
@@ -158,21 +158,21 @@ export default function MarketingHome() {
           font-size:11.5px; font-weight:800; padding: 5px 12px; border-radius:100px; letter-spacing:0.03em;
         }
         .planif-accueil .carte-tarif .nom-forfait{ font-size:13.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color: var(--encre); margin-bottom:10px; }
-        .planif-accueil .carte-tarif .prix{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:36px; color: var(--dore-fonce); margin-bottom:2px; }
-        .planif-accueil .carte-tarif .prix span{ font-family:'Nunito',sans-serif; font-size:14px; font-weight:600; color: #6b7d72; }
-        .planif-accueil .carte-tarif .equiv{ font-size:13px; color: #6b7d72; margin-bottom:22px; }
+        .planif-accueil .carte-tarif .prix{ font-family:'Balsamiq Sans',sans-serif; font-weight:700; font-size:36px; color: var(--dore-fonce); margin-bottom:2px; }
+        .planif-accueil .carte-tarif .prix span{ font-family:'Balsamiq Sans',sans-serif; font-size:14px; font-weight:600; color: #4d5c45; }
+        .planif-accueil .carte-tarif .equiv{ font-size:13px; color: #4d5c45; margin-bottom:22px; }
         .planif-accueil .liste-tarif{ list-style:none; display:flex; flex-direction:column; gap:11px; margin-bottom:26px; padding:0; }
         .planif-accueil .liste-tarif li{ font-size:14.5px; display:flex; gap:9px; align-items:flex-start; color: var(--dore-fonce); }
         .planif-accueil .liste-tarif li .coche{ color: var(--encre); font-weight:800; }
         .planif-accueil .carte-tarif .btn-primaire, .planif-accueil .carte-tarif .btn-secondaire{ display:block; width:100%; text-align:center; padding: 13px; }
         .planif-accueil .note-essai-tarif{ text-align:center; font-size: 13px; color: #8a8574; margin-top: 20px; max-width: 480px; margin-left:auto; margin-right:auto; }
 
-        .planif-accueil footer{ background: var(--dore-fonce); color: rgba(251,248,242,0.75); padding: 38px 0 26px; margin-top: 36px; }
-        .planif-accueil .footer-haut{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(251,248,242,0.14); margin-bottom: 18px; }
+        .planif-accueil footer{ background: var(--dore-fonce); color: rgba(225,233,216,0.75); padding: 38px 0 26px; margin-top: 36px; }
+        .planif-accueil .footer-haut{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(225,233,216,0.14); margin-bottom: 18px; }
         .planif-accueil .footer-liens{ display:flex; gap: 26px; flex-wrap:wrap; }
-        .planif-accueil .footer-liens a{ font-size:13.5px; text-decoration:none; color: rgba(251,248,242,0.75); }
+        .planif-accueil .footer-liens a{ font-size:13.5px; text-decoration:none; color: rgba(225,233,216,0.75); }
         .planif-accueil .footer-liens a:hover{ color: #F2D48A; }
-        .planif-accueil .footer-bas{ font-size:12.5px; color: rgba(251,248,242,0.5); text-align:center; }
+        .planif-accueil .footer-bas{ font-size:12.5px; color: rgba(225,233,216,0.5); text-align:center; }
 
         @media (max-width: 900px){
           .planif-accueil .grille-fonctions{ grid-template-columns: 1fr 1fr; }
@@ -188,6 +188,14 @@ export default function MarketingHome() {
           .planif-accueil .demo-mise-en-page{ flex-direction:column; text-align:center; }
           .planif-accueil .demo-texte{ max-width: 100%; }
         }
+        /* Formes rondes et touches pêche, comme dans l'application */
+        .planif-accueil .carte-fonction, .planif-accueil .carte-tarif{ border-radius: 26px; border: 2px solid #8FA37E; }
+        .planif-accueil .carte-tarif.recommande{ border-color: #B85C32; }
+        .planif-accueil .badge-populaire, .planif-accueil .eyebrow{ background: #B85C32; border-color: #B85C32; color: #fff; }
+        .planif-accueil .btn-primaire, .planif-accueil .btn-secondaire{ border-radius: 999px; }
+        .planif-accueil .btn-primaire{ color:#fff; border: 2px solid #2F3B28; border-bottom-width: 5px; }
+        .planif-accueil .btn-secondaire{ border: 2px solid #5E7350; }
+        .planif-accueil .hero{ background: radial-gradient(circle at 100% 0, #D97F52 70px, transparent 71px); }
       ` }} />
 
       <div className="planif-accueil">

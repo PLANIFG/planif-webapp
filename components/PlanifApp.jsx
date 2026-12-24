@@ -6,6 +6,7 @@ import {
   MapPin, Users, Wallet, ShoppingBag, Check, X, Pencil, Printer,
   LayoutGrid, Eye, CalendarDays, GripVertical
 } from "lucide-react";
+import Tutoriel from "./Tutoriel";
 
 // ---------- Design tokens ----------
 const COLORS = {
@@ -1791,6 +1792,12 @@ export default function App() {
                     Ma bibliothèque
                   </button>
                   <button
+                    onClick={() => { setShowTopMenu(false); window.dispatchEvent(new Event("planif-tuto")); }}
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#FBF8F2]"
+                  >
+                    Revoir le tutoriel
+                  </button>
+                  <button
                     onClick={async () => {
                       setShowTopMenu(false);
                       setOpeningPortal(true);
@@ -1900,24 +1907,6 @@ export default function App() {
   );
 }
 
-// Repère des 3 étapes, pour guider la première visite.
-function GuideEtapes({ etapes }) {
-  return (
-    <div className="no-print">
-      <ol className="flex flex-wrap gap-2">
-        {etapes.map((e, i) => (
-          <li key={e.label} className="flex items-center gap-2 bg-white border border-[#E3DACB] rounded-full pl-1.5 pr-3 py-1.5 text-sm font-semibold text-[#2B2A26]">
-            <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white" style={{ background: e.fait ? COLORS.moss : "#B3A990" }}>
-              {e.fait ? "✓" : i + 1}
-            </span>
-            {e.label}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 function TabBtn({ active, onClick, icon: Icon, children }) {
   return (
     <button onClick={onClick} className={`px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-colors ${active ? "bg-white shadow-sm text-[#2B2A26]" : "text-[#7A7362]"}`}>
@@ -1946,6 +1935,11 @@ function IdeesView(props) {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <Tutoriel nom="idees" etapes={[
+        { cible: "i-theme", titre: "Le thème", texte: "Écrivez le thème de la journée. Il est nécessaire pour générer." },
+        { cible: "i-lieux", titre: "Vos lieux", texte: "Touchez les lieux disponibles." },
+        { cible: "i-generer", titre: "Générez", texte: "Touchez ce bouton, puis gardez les activités qui vous plaisent." },
+      ]} />
       <div>
         <h1 className="text-2xl font-bold" style={{ fontFamily: "Baloo 2, sans-serif", color: COLORS.mossDark }}>
           {DAY_TYPES.find((d) => d.key === dayType)?.label || "Planification d'activités"}
@@ -1956,14 +1950,8 @@ function IdeesView(props) {
         </p>
       </div>
 
-      <GuideEtapes etapes={[
-        { label: "Écrivez un thème", fait: !!theme.trim() },
-        { label: "Choisissez les lieux", fait: lieux.length > 0 },
-        { label: "Générez", fait: ideas.length > 0 },
-      ]} />
-
       <SectionCard>
-        <div className="mb-4">
+        <div className="mb-4" data-tuto="i-theme">
           <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Thème de la journée</label>
           <div className="mt-1 max-w-sm"><TextField value={theme} onChange={setTheme} placeholder="Ex. Éveil de la nature" /></div>
         </div>
@@ -1974,7 +1962,7 @@ function IdeesView(props) {
         </div>
 
         <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide flex items-center gap-1.5"><MapPin size={13} /> Lieux disponibles</label>
-        <div className="flex flex-wrap gap-2 mt-2 items-center">
+        <div className="flex flex-wrap gap-2 mt-2 items-center" data-tuto="i-lieux">
           {lieuxOptions.map((l) =>
             editingLieu === l ? (
               <div key={l} className="flex items-center gap-1">
@@ -2071,7 +2059,7 @@ function IdeesView(props) {
           </div>
         )}
 
-        <button onClick={generateBatch} disabled={loading || !theme.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold disabled:opacity-50" style={{ background: COLORS.moss }}>
+        <button data-tuto="i-generer" onClick={generateBatch} disabled={loading || !theme.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold disabled:opacity-50" style={{ background: COLORS.moss }}>
           {loading && <Loader2 size={16} className="animate-spin" />}
           {loading ? "Génération en cours…" : "Générer des idées"}
         </button>
@@ -3760,6 +3748,12 @@ function WeeklyGridTool({ initialData }) {
 
       {wtab === "configurer" ? (
         <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+          <Tutoriel nom="semaine" etapes={[
+            { cible: "s-entete", titre: "Commencez par le thème", texte: "Remplissez l'en-tête. Le thème est nécessaire pour générer." },
+            { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Ajustez les jours et indiquez le lieu de chacun." },
+            { cible: "s-periodes", titre: "Générez", texte: "Cochez les périodes voulues, puis touchez le bouton Générer." },
+            { cible: "s-grille", titre: "Votre grille", texte: "Chaque case se modifie ou se régénère." },
+          ]} />
           <div>
             <h1 className="text-2xl font-bold" style={{ fontFamily: "Baloo 2, sans-serif", color: COLORS.mossDark }}>Bâtir la semaine</h1>
             <p className="text-[#7A7362] mt-1 max-w-2xl">
@@ -3767,13 +3761,7 @@ function WeeklyGridTool({ initialData }) {
             </p>
           </div>
 
-          <GuideEtapes etapes={[
-            { label: "Écrivez un thème", fait: !!theme.trim() },
-            { label: "Cochez les périodes", fait: selectedPeriodes.length > 0 },
-            { label: "Générez", fait: Object.values(cells).some((c) => c?.activite?.trim()) },
-          ]} />
-
-          <SectionCard>
+          <div data-tuto="s-entete"><SectionCard>
             <div className="grid sm:grid-cols-2 gap-3 mb-3">
               <div>
                 <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Éducateur·trice</label>
@@ -3800,9 +3788,9 @@ function WeeklyGridTool({ initialData }) {
                 <div className="mt-1 max-w-sm"><TextField value={theme} onChange={setTheme} placeholder="Ex. Alimentation" /></div>
               </div>
             </div>
-          </SectionCard>
+          </SectionCard></div>
 
-          <SectionCard>
+          <div data-tuto="s-jours"><SectionCard>
             <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Jours</h3>
             <div className="space-y-2">
               {jours.map((j, idx) => (
@@ -3836,9 +3824,9 @@ function WeeklyGridTool({ initialData }) {
             >
               {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : "Enregistrer les lieux"}
             </button>
-          </SectionCard>
+          </SectionCard></div>
 
-          <SectionCard>
+          <div data-tuto="s-periodes"><SectionCard>
             <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Périodes — cochez celles à générer</h3>
             <div className="flex flex-wrap gap-2">
               {periodes.map((p, idx) => (
@@ -3864,10 +3852,10 @@ function WeeklyGridTool({ initialData }) {
             </button>
             {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Écrivez d'abord un thème (en haut) pour activer le bouton.</p>}
             {error && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
-          </SectionCard>
+          </SectionCard></div>
 
-          <SectionCard>
-            <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Grille — modifiable case par case</h3>
+          <div><SectionCard>
+            <h3 data-tuto="s-grille" className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Grille — modifiable case par case</h3>
             {visiblePeriodes.length === 0 && (
               <p className="text-sm mb-3 px-3 py-2 rounded-lg bg-[#FBF3E4] text-[#8A6A2B]">Aucune période cochée ci-dessus — cochez au moins une période pour voir la grille.</p>
             )}
@@ -3976,7 +3964,7 @@ function WeeklyGridTool({ initialData }) {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard></div>
 
           <SectionCard>
             <label className="flex items-center gap-2 cursor-pointer w-fit">

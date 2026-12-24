@@ -1907,6 +1907,25 @@ export default function App() {
   );
 }
 
+// Thèmes proposés dans le menu déroulant ; le champ libre reste disponible.
+const THEMES_SUGGERES = [
+  "Alimentation", "Amitié", "Animaux", "Arc-en-ciel", "Automne", "Cabane à sucre", "Camping", "Carnaval", "Châteaux et chevaliers", "Cirque", "Contes", "Cuisine", "Détective", "Dinosaures", "Écologie", "Émotions", "Espace", "Été", "Ferme", "Fête des Mères", "Fête des Pères", "Halloween", "Hiver", "Insectes", "Jeux olympiques", "Jungle", "Magie", "Métiers", "Musique", "Neige", "Noël", "Océan", "Pâques", "Pirates", "Printemps", "Rentrée", "Saint-Valentin", "Sciences", "Sports", "Super-héros", "Voyage autour du monde",
+];
+
+function ThemesSuggeres({ theme, setTheme }) {
+  return (
+    <select
+      aria-label="Choisir un thème"
+      value={THEMES_SUGGERES.includes(theme) ? theme : ""}
+      onChange={(e) => setTheme(e.target.value)}
+      className="w-full mb-2 bg-white border border-[#DCD3C2] rounded-lg px-3 py-2 text-[15px] text-[#2B2A26] focus:outline-none focus:ring-2 focus:ring-[#7C9070]"
+    >
+      <option value="">Choisir un thème…</option>
+      {THEMES_SUGGERES.map((t) => <option key={t} value={t}>{t}</option>)}
+    </select>
+  );
+}
+
 function TabBtn({ active, onClick, icon: Icon, children }) {
   return (
     <button onClick={onClick} className={`px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-colors ${active ? "bg-white shadow-sm text-[#2B2A26]" : "text-[#7A7362]"}`}>
@@ -1936,7 +1955,7 @@ function IdeesView(props) {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <Tutoriel nom="idees" etapes={[
-        { cible: "i-theme", titre: "Le thème", texte: "Écrivez le thème de la journée. Il est nécessaire pour générer." },
+        { cible: "i-theme", titre: "Le thème", texte: "Choisissez un thème dans la liste ou écrivez le vôtre. Il est nécessaire pour générer." },
         { cible: "i-lieux", titre: "Vos lieux", texte: "Touchez les lieux disponibles." },
         { cible: "i-generer", titre: "Générez", texte: "Touchez ce bouton, puis gardez les activités qui vous plaisent." },
       ]} />
@@ -1953,7 +1972,10 @@ function IdeesView(props) {
       <SectionCard>
         <div className="mb-4" data-tuto="i-theme">
           <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Thème de la journée</label>
-          <div className="mt-1 max-w-sm"><TextField value={theme} onChange={setTheme} placeholder="Ex. Éveil de la nature" /></div>
+          <div className="mt-1 max-w-sm">
+                  <ThemesSuggeres theme={theme} setTheme={setTheme} />
+                  <TextField value={theme} onChange={setTheme} placeholder="Ou écrivez votre thème" />
+                </div>
         </div>
 
         <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide flex items-center gap-1.5"><Users size={13} /> Groupes d'âge</label>
@@ -2063,7 +2085,7 @@ function IdeesView(props) {
           {loading && <Loader2 size={16} className="animate-spin" />}
           {loading ? "Génération en cours…" : "Générer des idées"}
         </button>
-        {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Écrivez d'abord un thème pour activer le bouton.</p>}
+        {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Choisissez d'abord un thème pour activer le bouton.</p>}
         {error && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
       </SectionCard>
 
@@ -3749,7 +3771,7 @@ function WeeklyGridTool({ initialData }) {
       {wtab === "configurer" ? (
         <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
           <Tutoriel nom="semaine" etapes={[
-            { cible: "s-entete", titre: "Commencez par le thème", texte: "Remplissez l'en-tête. Le thème est nécessaire pour générer." },
+            { cible: "s-entete", titre: "Commencez par le thème", texte: "Remplissez l'en-tête. Pour le thème, choisissez dans la liste ou écrivez le vôtre." },
             { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Ajustez les jours et indiquez le lieu de chacun." },
             { cible: "s-periodes", titre: "Générez", texte: "Cochez les périodes voulues, puis touchez le bouton Générer." },
             { cible: "s-grille", titre: "Votre grille", texte: "Chaque case se modifie ou se régénère." },
@@ -3785,7 +3807,10 @@ function WeeklyGridTool({ initialData }) {
               </div>
               <div className="sm:col-span-2">
                 <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Thème</label>
-                <div className="mt-1 max-w-sm"><TextField value={theme} onChange={setTheme} placeholder="Ex. Alimentation" /></div>
+                <div className="mt-1 max-w-sm">
+                  <ThemesSuggeres theme={theme} setTheme={setTheme} />
+                  <TextField value={theme} onChange={setTheme} placeholder="Ou écrivez votre thème" />
+                </div>
               </div>
             </div>
           </SectionCard></div>
@@ -3850,7 +3875,7 @@ function WeeklyGridTool({ initialData }) {
               {loadingWeek && <Loader2 size={16} className="animate-spin" />}
               {loadingWeek ? "Génération en cours…" : `Générer pour ${selectedPeriodes.length} période${selectedPeriodes.length > 1 ? "s" : ""} × ${jours.length} jours`}
             </button>
-            {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Écrivez d'abord un thème (en haut) pour activer le bouton.</p>}
+            {!theme.trim() && <p className="text-sm mt-2 text-[#7A7362]">Choisissez d'abord un thème (en haut) pour activer le bouton.</p>}
             {error && <p className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
           </SectionCard></div>
 

@@ -1793,6 +1793,8 @@ export default function App() {
           .planif-app .rounded-2xl:not(.print-page):not(.print-page *) { border-radius: 26px; background: #fff; border: 2px solid #8FA37E; }
           .planif-app .rounded-xl:not(.print-page *), .planif-app .rounded-lg:not(.print-page *) { border-radius: 999px; }
           .planif-app textarea.rounded-lg, .planif-app .absolute.rounded-xl { border-radius: 18px; }
+          /* Les blocs (pas les boutons) gardent des coins arrondis, sinon un grand cercle passe derrière le contenu. */
+          .planif-app div.rounded-xl:not(.print-page *) { border-radius: 20px; }
           .planif-app button[style*="rgb(124, 144, 112)"]:not(.chip-on) { background: #5E7350 !important; color: #fff !important; border: 2px solid #2F3B28; border-bottom-width: 5px; border-radius: 999px; }
           .planif-app span[class*="text-[26px]"] { font-size: 21px; max-width: calc(100% - 56px); }
           .planif-app .chip-on { background: #B85C32 !important; color: #fff !important; }
@@ -2127,6 +2129,11 @@ function IdeesView(props) {
             <div className="flex items-center gap-1 mt-2">
               {[1, 2, 3, 4, 5, 6].map((n) => <Chip key={n} active={count === n} onClick={() => setCount(n)}>{n}</Chip>)}
             </div>
+            {lieux.length > 0 && lieux.length < count && (
+              <p role="status" className="text-sm font-semibold mt-3 px-4 py-3 bg-[#FBF3E4] text-[#7A5A1E]" style={{ borderRadius: 16 }}>
+                Vous avez {count} groupes, mais {lieux.length === 1 ? "un seul lieu choisi" : `${lieux.length} lieux choisis`} : deux groupes pourraient se retrouver au même endroit en même temps. Ajoutez {count - lieux.length === 1 ? "un lieu" : `${count - lieux.length} lieux`} pour l'éviter.
+              </p>
+            )}
           </div>
         )}
 
@@ -3918,7 +3925,7 @@ function WeeklyGridTool({ initialData }) {
               {jours.map((j, idx) => (
                 <div key={j.id} className="bg-white border border-[#DCD3C2] p-2" style={{ borderRadius: 18 }}>
                   <div className="flex items-center gap-2">
-                    <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-28 focus:outline-none" />
+                    <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-20 sm:w-28 focus:outline-none" />
                     <span className="text-[#B3A990] text-xs">lieu :</span>
                     <input value={j.lieu} onChange={(e) => renameJourLieu(idx, e.target.value)} placeholder="Ex. Gymnase" className="text-sm flex-1 min-w-0 focus:outline-none" />
                     <IconBtn danger title="Retirer" onClick={() => removeJour(idx)}><Trash2 size={13} /></IconBtn>
@@ -4043,7 +4050,7 @@ function WeeklyGridTool({ initialData }) {
                           />
                           <div className="flex gap-1.5 mb-2">
                             <TextField value={cell.local} onChange={(v) => setCell(jourObj.name, periode, { local: v })} placeholder="Local" />
-                            <TextField value={cell.duree} onChange={(v) => setCell(jourObj.name, periode, { duree: v })} placeholder="Durée" className="max-w-[90px]" />
+                            <TextField value={cell.duree} onChange={(v) => setCell(jourObj.name, periode, { duree: v })} placeholder="Durée" className="max-w-[124px]" />
                           </div>
                           <div className="flex flex-wrap gap-1 mb-2">
                             {DOMAINES.map((d) => (

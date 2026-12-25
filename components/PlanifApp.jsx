@@ -3126,7 +3126,22 @@ const WEEKLY_DEFAULT_PERIODES = ["Midi"];
 const weeklyCellKey = (jour, periode) => `${jour}__${periode}`;
 const weeklyEmptyCell = () => ({ activite: "", local: "", domaines: [], remarques: "", description: "", materiel: [], amorce: "", duree: "", resume: "", preparation: "" });
 
-function weeklyBuildWeekPrompt({ theme, ages, cellsToFill, variety }) {
+// Genre d'activité choisi par jour. Vide = « Inspire-moi » (PLANIF choisit).
+const TYPES_ACTIVITE = [["Bouger", "🏃"], ["Bricoler", "🎨"], ["Cuisiner", "🍪"], ["Calme", "🤫"]];
+const SOUS_TYPES_BOUGER = ["Relais", "Équipe", "Obstacles"];
+function typeInstruction(type, sousType) {
+  const consignes = {
+    Bouger: "une activité où les enfants BOUGENT (relais, jeu d'équipe, parcours à obstacles, ballon, danse)",
+    Bricoler: "un BRICOLAGE ou une activité d'arts (dessin, peinture, collage, construction avec des objets recyclés)",
+    Cuisiner: "une activité de CUISINE : une recette simple, en portion individuelle pour 1 élève, avec la quantité de chaque ingrédient, et sans four si le lieu n'est pas une cuisine",
+    Calme: "une activité CALME (lecture, détente, jeu tranquille, devinettes, logique)",
+  };
+  const sous = { Relais: "une COURSE À RELAIS", "Équipe": "un JEU D'ÉQUIPE", Obstacles: "un PARCOURS À OBSTACLES" };
+  const demande = (type === "Bouger" && sous[sousType]) || consignes[type];
+  return demande ? `\nTYPE D'ACTIVITÉ DEMANDÉ (obligatoire) : ${demande}. L'activité doit être réalisable dans le lieu indiqué.\n` : "";
+}
+
+function weeklyBuildWeekPrompt({ theme, ages, cellsToFill, variety, consigneType = "" }) {
   const isMultiAge = ages && ages.length === AGES.length && AGES.every((a) => ages.includes(a));
   const multiAgeInstruction = isMultiAge
     ? `\nIMPORTANT : les 3 groupes d'âge sont sélectionnés ensemble — chaque activité est donc MULTI-ÂGE (4-12 ans réunis). Pour chaque case, choisis UNE approche différente parmi celles-ci (ne répète pas la même approche à deux cases de suite) :\n${MULTIAGE_APPROACHES.map((a, i) => `${i + 1}. ${a}`).join("\n")}\n`
@@ -3142,7 +3157,7 @@ IMPORTANT : pour toute case dont le lieu est "Cuisine" (que ce soit le lieu déj
 Pour chaque activité, écris aussi une courte amorce (3 à 5 phrases, à dire directement aux enfants) pour capter leur attention et introduire l'activité.
 Pour chaque activité, écris aussi un court résumé (une seule phrase, environ 10-15 mots) décrivant simplement en quoi consiste l'activité, pour un aperçu rapide.
 ${MATERIEL_CONSIGNE}
-${variety ? `Pour varier la semaine (les autres cases sont générées séparément), propose ici ${variety}.\n` : ""}Cases à remplir : ${JSON.stringify(cellsToFill)}
+${consigneType}${variety && !consigneType ? `Pour varier la semaine (les autres cases sont générées séparément), propose ici ${variety}.\n` : ""}Cases à remplir : ${JSON.stringify(cellsToFill)}
 
 Réponds UNIQUEMENT avec un tableau JSON valide, sans texte avant/après, format exact :
 [
@@ -3163,7 +3178,7 @@ Réponds UNIQUEMENT avec un tableau JSON valide, sans texte avant/après, format
 Les valeurs possibles pour "domaines" sont EXACTEMENT : "Physique et moteur", "Social", "Affectif", "Cognitif", "Langagier". Choisis 1 à 3 domaines pertinents par activité. "description" est le déroulement en 2 à 4 étapes courtes.`;
 }
 
-function weeklyBuildSingleCellPrompt({ theme, ages, jour, periode, lieu, avoid, approcheIndex }) {
+function weeklyBuildSingleCellPrompt({ theme, ages, jour, periode, lieu, avoid, approcheIndex, consigneType = "" }) {
   return `Tu conçois une activité pour la planification hebdomadaire d'un service de garde en milieu scolaire.
 
 Thème du mois : "${theme}"
@@ -3172,7 +3187,7 @@ Jour : ${jour}, période : ${periode}
 Lieu (si fourni, à respecter) : ${lieu || "au choix"}
 Durée : 30 minutes maximum. N'excède jamais 30 minutes.
 Évite de répéter : ${avoid || "aucune activité à éviter"}
-${MATERIEL_CONSIGNE}
+${consigneType}${MATERIEL_CONSIGNE}
 ${lieu && activiteEstCuisine(lieu) ? `\nIMPORTANT : cette activité se déroule à la Cuisine — c'est donc une recette. Dans le champ "materiel", écris chaque ingrédient AVEC sa quantité précise (ex. "2 tasses de farine", "1/2 tasse de cassonade"), pas seulement le nom de l'ingrédient. La recette doit être INDIVIDUELLE : chaque élève prépare sa propre portion, seul ou presque. Donne donc toutes les quantités pour UN SEUL élève (petites quantités faciles à mesurer : cuillères, 1/4 tasse, 1 tranche, etc.) et choisis des recettes qui se réalisent bien en petite portion (muffin ou biscuit individuel, collation à assembler, mélange simple), jamais un gâteau ou une grande recette à partager. Le matériel de cuisine est lui aussi individuel (un bol, une cuillère, un contenant par élève). Ajoute en dernière ligne du matériel la mention : Quantités pour 1 élève (multiplier par le nombre d'élèves).\n` : ""}
 ${agesInstruction(ages, approcheIndex)}
 Réponds UNIQUEMENT avec un objet JSON valide, format exact :
@@ -3232,7 +3247,7 @@ function WeeklyGridTool({ initialData }) {
       if (data?.jours_lieux?.length) {
         setJours((cur) => cur.map((j) => {
           const saved = data.jours_lieux.find((s) => s.name === j.name);
-          return saved ? { ...j, lieu: saved.lieu || "" } : j;
+          return saved ? { ...j, lieu: saved.lieu || "", type: saved.type || "", sousType: saved.sousType || "" } : j;
         }));
       }
     })();
@@ -3462,6 +3477,11 @@ function WeeklyGridTool({ initialData }) {
     setCell(jour, periode, { domaines: has ? cell.domaines.filter((d) => d !== domaine) : [...cell.domaines, domaine] });
   };
 
+  const typeDuJour = (nom) => {
+    const j = jours.find((x) => x.name === nom);
+    return [j?.type, j?.sousType];
+  };
+  const choisirType = (idx, type, sousType = "") => setJours((j) => j.map((x, i) => (i === idx ? { ...x, type, sousType } : x)));
   const addJour = () => setJours((j) => [...j, { id: nextId(), name: "Nouveau jour", lieu: "" }]);
   const removeJour = (idx) => setJours((j) => j.filter((_, i) => i !== idx));
   const renameJour = (idx, val) => setJours((j) => j.map((x, i) => (i === idx ? { ...x, name: val } : x)));
@@ -3498,6 +3518,7 @@ function WeeklyGridTool({ initialData }) {
             ages: wAges,
             cellsToFill: [cell],
             variety: WEEK_VARIETY[(offset + i) % WEEK_VARIETY.length],
+            consigneType: typeInstruction(...typeDuJour(cell.jour)),
           })
         ),
         1500
@@ -3541,7 +3562,7 @@ function WeeklyGridTool({ initialData }) {
     setLoadingCell(key);
     try {
       const avoid = Object.values(cells).map((c) => c.activite).filter(Boolean).join(", ");
-      const raw = await askClaude(weeklyBuildSingleCellPrompt({ theme, ages: wAges, jour: jourName, periode, lieu: jourLieu, avoid, approcheIndex: Math.floor(Math.random() * 6) }));
+      const raw = await askClaude(weeklyBuildSingleCellPrompt({ theme, ages: wAges, jour: jourName, periode, lieu: jourLieu, avoid, approcheIndex: Math.floor(Math.random() * 6), consigneType: typeInstruction(...typeDuJour(jourName)) }));
       setCell(jourName, periode, {
         activite: raw.activite || "",
         local: raw.local || "",
@@ -3738,7 +3759,7 @@ function WeeklyGridTool({ initialData }) {
         <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
           <Tutoriel nom="semaine" etapes={[
             { cible: "s-entete", titre: "Commencez par le thème", texte: "Remplissez l'en-tête. Pour le thème, choisissez dans la liste ou écrivez le vôtre." },
-            { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Ajustez les jours et indiquez le lieu de chacun." },
+            { cible: "s-jours", titre: "Vos jours et vos lieux", texte: "Indiquez le lieu de chaque jour et le genre d'activité voulu." },
             { cible: "s-periodes", titre: "Générez", texte: "Cochez les périodes voulues, puis touchez le bouton Générer." },
             { cible: "s-grille", titre: "Votre grille", texte: "Chaque case se modifie ou se régénère." },
           ]} />
@@ -3785,11 +3806,35 @@ function WeeklyGridTool({ initialData }) {
             <h3 className="font-semibold mb-3" style={{ fontFamily: "Baloo 2, sans-serif" }}>Jours</h3>
             <div className="space-y-2">
               {jours.map((j, idx) => (
-                <div key={j.id} className="flex items-center gap-2 bg-white border border-[#DCD3C2] rounded-lg pl-2 pr-1 py-1.5">
-                  <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-28 focus:outline-none" />
-                  <span className="text-[#B3A990] text-xs">lieu :</span>
-                  <input value={j.lieu} onChange={(e) => renameJourLieu(idx, e.target.value)} placeholder="Ex. Gymnase" className="text-sm flex-1 min-w-0 focus:outline-none" />
-                  <IconBtn danger title="Retirer" onClick={() => removeJour(idx)}><Trash2 size={13} /></IconBtn>
+                <div key={j.id} className="bg-white border border-[#DCD3C2] p-2" style={{ borderRadius: 18 }}>
+                  <div className="flex items-center gap-2">
+                    <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-28 focus:outline-none" />
+                    <span className="text-[#B3A990] text-xs">lieu :</span>
+                    <input value={j.lieu} onChange={(e) => renameJourLieu(idx, e.target.value)} placeholder="Ex. Gymnase" className="text-sm flex-1 min-w-0 focus:outline-none" />
+                    <IconBtn danger title="Retirer" onClick={() => removeJour(idx)}><Trash2 size={13} /></IconBtn>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {[...TYPES_ACTIVITE, ["", "✨"]].map(([type, icone]) => {
+                      const choisi = (j.type || "") === type;
+                      return (
+                        <button key={type || "inspire"} aria-pressed={choisi} onClick={() => choisirType(idx, type)} className="text-xs font-bold px-2.5 py-1.5 rounded-full border border-[#DCD3C2]" style={choisi ? { background: "#B85C32", color: "#fff", borderColor: "#B85C32" } : { background: "#fff" }}>
+                          {icone} {type || "Inspire-moi"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {j.type === "Bouger" && (
+                    <div className="flex flex-wrap gap-1.5 mt-1.5 pl-3">
+                      {[...SOUS_TYPES_BOUGER, ""].map((sous) => {
+                        const choisi = (j.sousType || "") === sous;
+                        return (
+                          <button key={sous || "peu"} aria-pressed={choisi} onClick={() => choisirType(idx, "Bouger", sous)} className="text-xs px-2.5 py-1 rounded-full border border-[#8FA37E]" style={choisi ? { background: "#5E7350", color: "#fff" } : { background: "#fff" }}>
+                            {sous || "Peu importe"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               ))}
               <button onClick={addJour} className="flex items-center gap-1 text-sm font-semibold text-[#7C9070]"><Plus size={14} /> Jour</button>
@@ -3801,7 +3846,7 @@ function WeeklyGridTool({ initialData }) {
                 if (user) {
                   await supabase.from("user_settings").upsert({
                     user_id: user.id,
-                    jours_lieux: jours.map((j) => ({ name: j.name, lieu: j.lieu })),
+                    jours_lieux: jours.map((j) => ({ name: j.name, lieu: j.lieu, type: j.type || "", sousType: j.sousType || "" })),
                     updated_at: new Date().toISOString(),
                   });
                 }
@@ -3813,7 +3858,7 @@ function WeeklyGridTool({ initialData }) {
               className="mt-3 w-full text-center text-sm font-semibold text-white py-2.5 rounded-lg disabled:opacity-50"
               style={{ background: COLORS.moss }}
             >
-              {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : "Enregistrer les lieux"}
+              {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : "Enregistrer lieux et choix"}
             </button>
           </SectionCard></div>
 

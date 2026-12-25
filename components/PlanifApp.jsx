@@ -1412,7 +1412,7 @@ export default function App() {
   const [lieux, setLieux] = useState(["Gymnase", "Cuisine", "Labo créatif"]);
   // Genre d'activité voulu dans chaque lieu (absent = « Inspire-moi »).
   const [typesLieux, setTypesLieux] = useState({});
-  const consignePourLieu = (l) => typeInstruction(typesLieux[l]?.type, typesLieux[l]?.sousType);
+  const consignePourLieu = (l, angle) => typeInstruction(typesLieux[l]?.type, typesLieux[l]?.sousType, angle);
   const addLieuOption = (name) => {
     const clean = name.trim();
     if (!clean || lieuxOptions.includes(clean)) return;
@@ -1649,9 +1649,10 @@ export default function App() {
       // Les idées étant générées en même temps, chacune reçoit un type
       // d'activité différent pour que la liste reste variée.
       const offset = Math.floor(Math.random() * WEEK_VARIETY.length);
+      const prochainAngle = compteurAngles();
       const prompts = Array.from({ length: effectiveCount }, (_, i) => {
         const lieuAssigne = lieux.length > 0 ? lieux[i % lieux.length] : undefined;
-        const consigneType = consignePourLieu(lieuAssigne);
+        const consigneType = consignePourLieu(lieuAssigne, prochainAngle(typesLieux[lieuAssigne]));
         return (
           buildSinglePrompt({ theme, ages, lieux, avoidNames: [], isMercredi, lieuAssigne, approcheIndex: i, consigneType }) +
           (consigneType
@@ -1685,7 +1686,7 @@ export default function App() {
       const avoidNames = ideas.map((i) => i.nom);
       const actuel = ideas.find((i) => i.id === id)?.lieu;
       const lieuAssigne = lieux.includes(actuel) ? actuel : undefined; // on garde le lieu et son genre
-      const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, consigneType: consignePourLieu(lieuAssigne), approcheIndex: Math.floor(Math.random() * 6) }));
+      const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, consigneType: consignePourLieu(lieuAssigne, Math.floor(Math.random() * 42)), approcheIndex: Math.floor(Math.random() * 6) }));
       setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw } : i)));
     } catch (e) {
       setError(friendlyGenerationError(e, "La régénération a échoué"));
@@ -3178,7 +3179,21 @@ const weeklyEmptyCell = () => ({ activite: "", local: "", domaines: [], remarque
 // Genre d'activité choisi par jour. Vide = « Inspire-moi » (PLANIF choisit).
 const TYPES_ACTIVITE = ["Bouger", "Bricoler", "Cuisiner", "Calme"];
 const SOUS_TYPES_BOUGER = ["Relais", "Équipe", "Obstacles"];
-function typeInstruction(type, sousType) {
+// Angles différents à l'intérieur d'un même genre : les activités sont créées
+// séparément, sans se voir, alors on donne à chacune une direction distincte.
+const ANGLES = {
+  Bouger: ["un relais", "un jeu de ballon", "un jeu de poursuite ou de tague", "un parcours moteur", "un jeu de rythme et de danse", "un défi coopératif où tout le groupe réussit ensemble", "un jeu d'adresse (viser, lancer, attraper)"],
+  Bricoler: ["une création en 3D avec des objets recyclés", "de la peinture avec des outils inhabituels (éponges, pailles, billes)", "un accessoire à porter ou avec lequel jouer après", "une grande œuvre collective", "une création avec des éléments de la nature", "un pliage en papier", "une sculpture ou un modelage"],
+  Cuisiner: ["une recette froide à assembler (tartinade, brochette, wrap)", "une boisson ou un smoothie", "une collation salée", "un dessert aux fruits sans cuisson", "une pâte à pétrir ou à rouler", "une recette d'un autre pays"],
+  Calme: ["des devinettes ou des énigmes", "une histoire inventée à tour de rôle", "un jeu de mime ou de dessin à deviner", "une détente guidée (respiration, visualisation)", "un jeu d'observation et de mémoire", "un défi de logique en petites équipes"],
+  Relais: ["des objets à transporter avec un outil (cuillère, pince, carton)", "des déplacements drôles imités d'animaux", "un habillage ou un déguisement à enfiler à chaque tour", "une cible à atteindre avant de passer le relais", "des duos qui doivent se déplacer ensemble", "des pièces à rapporter pour construire ou résoudre quelque chose"],
+  "Équipe": ["un jeu de ballon avec buts ou zones", "une capture d'objets dans le camp adverse", "un défi de construction en équipe", "un jeu coopératif où tout le groupe joue contre la montre", "un jeu de rôles avec une mission secrète", "un jeu de cibles par équipes"],
+  Obstacles: ["un parcours d'équilibre", "un parcours à ramper et se faufiler", "un parcours de sauts", "un parcours raconté comme une aventure", "un parcours en duo, l'un guide l'autre", "un parcours en transportant un objet"],
+};
+
+// `angle` : numéro qui choisit la direction ; deux numéros qui se suivent
+// donnent deux angles différents.
+function typeInstruction(type, sousType, angle) {
   const consignes = {
     Bouger: "une activité où les enfants BOUGENT (relais, jeu d'équipe, parcours à obstacles, ballon, danse)",
     Bricoler: "un BRICOLAGE ou une activité d'arts (dessin, peinture, collage, construction avec des objets recyclés)",
@@ -3187,7 +3202,10 @@ function typeInstruction(type, sousType) {
   };
   const sous = { Relais: "une COURSE À RELAIS", "Équipe": "un JEU D'ÉQUIPE", Obstacles: "un PARCOURS À OBSTACLES" };
   const demande = (type === "Bouger" && sous[sousType]) || consignes[type];
-  return demande ? `\nTYPE D'ACTIVITÉ DEMANDÉ (obligatoire) : ${demande}. L'activité doit être réalisable dans le lieu indiqué.\n` : "";
+  if (!demande) return "";
+  const liste = ANGLES[type === "Bouger" && sous[sousType] ? sousType : type];
+  const direction = Number.isInteger(angle) ? ` Angle précis pour CETTE activité : ${liste[angle % liste.length]}. D'autres activités du même genre sont créées séparément : suis cet angle pour ne pas faire la même chose qu'elles, et donne-lui un nom original.` : "";
+  return `\nTYPE D'ACTIVITÉ DEMANDÉ (obligatoire) : ${demande}. L'activité doit être réalisable dans le lieu indiqué.${direction}\n`;
 }
 
 function ChoixType({ lieu, valeur, onChange }) {
@@ -3214,6 +3232,17 @@ function ChoixType({ lieu, valeur, onChange }) {
       )}
     </div>
   );
+}
+
+// Numérote les activités d'un même genre, à partir d'un départ au hasard.
+function compteurAngles() {
+  const depart = Math.floor(Math.random() * 42);
+  const vus = {};
+  return (choix) => {
+    const cle = `${choix?.type || ""}|${choix?.sousType || ""}`;
+    vus[cle] = (vus[cle] ?? -1) + 1;
+    return depart + vus[cle];
+  };
 }
 
 function weeklyBuildWeekPrompt({ theme, ages, cellsToFill, variety, consigneType = "" }) {
@@ -3588,6 +3617,7 @@ function WeeklyGridTool({ initialData }) {
       // prend quelques secondes au lieu d'un seul long appel qui dépassait la
       // limite de temps de Netlify.
       const offset = Math.floor(Math.random() * WEEK_VARIETY.length);
+      const prochainAngle = compteurAngles();
       const results = await askClaudeBatch(
         cellsToFill.map((cell, i) =>
           weeklyBuildWeekPrompt({
@@ -3595,7 +3625,7 @@ function WeeklyGridTool({ initialData }) {
             ages: wAges,
             cellsToFill: [cell],
             variety: WEEK_VARIETY[(offset + i) % WEEK_VARIETY.length],
-            consigneType: typeInstruction(...typeDuJour(cell.jour)),
+            consigneType: (([type, sousType]) => typeInstruction(type, sousType, prochainAngle({ type, sousType })))(typeDuJour(cell.jour)),
           })
         ),
         1500
@@ -3639,7 +3669,7 @@ function WeeklyGridTool({ initialData }) {
     setLoadingCell(key);
     try {
       const avoid = Object.values(cells).map((c) => c.activite).filter(Boolean).join(", ");
-      const raw = await askClaude(weeklyBuildSingleCellPrompt({ theme, ages: wAges, jour: jourName, periode, lieu: jourLieu, avoid, approcheIndex: Math.floor(Math.random() * 6), consigneType: typeInstruction(...typeDuJour(jourName)) }));
+      const raw = await askClaude(weeklyBuildSingleCellPrompt({ theme, ages: wAges, jour: jourName, periode, lieu: jourLieu, avoid, approcheIndex: Math.floor(Math.random() * 6), consigneType: (([type, sousType]) => typeInstruction(type, sousType, Math.floor(Math.random() * 42)))(typeDuJour(jourName)) }));
       setCell(jourName, periode, {
         activite: raw.activite || "",
         local: raw.local || "",

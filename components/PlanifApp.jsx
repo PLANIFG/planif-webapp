@@ -40,7 +40,7 @@ const PREPARATION_NIVEAUX = {
 // Matériel généré (bingo, cartes, quiz, collations, documents) : retiré de PLANIF.
 const MATERIEL_GENERE_ACTIF = false;
 
-const MATERIEL_CONSIGNE = `RÈGLE MATÉRIEL : ne propose JAMAIS d'activité qui nécessite de préparer du matériel, ni de découper ou de plastifier quoi que ce soit (bingo, cartes, jetons, étiquettes, gabarits, pièces de casse-tête, bricolage à préparer à l'avance, etc.). Les fiches à imprimer et à utiliser telles quelles sont acceptées, par exemple un questionnaire, une fiche d'information ou une feuille de réponses. Pour le reste, privilégie le matériel de base (papier, crayons, ballons, objets du quotidien), le jeu en mouvement ou verbal.\nRÈGLE CONTENU PRÊT À UTILISER : si l'activité repose sur des questions ou des mots (devinettes, énigmes, quiz, charades, mime, dessin à deviner, défis de logique, vrai ou faux, etc.), écris TOUT le contenu dans le déroulement : au moins 10 éléments, adaptés à l'âge et au thème, chacun comme une étape distincte avec sa réponse (ex. "Devinette 1 : ... (Réponse : ...)"). L'éducatrice ne doit rien avoir à inventer. Ces étapes s'ajoutent aux consignes du jeu, même si le format montre seulement 2 à 4 étapes. Vérifie que chaque réponse est exacte.`;
+const MATERIEL_CONSIGNE = `RÈGLE MATÉRIEL : ne propose JAMAIS d'activité qui nécessite de préparer du matériel, ni de découper ou de plastifier quoi que ce soit (bingo, cartes, jetons, étiquettes, gabarits, pièces de casse-tête, bricolage à préparer à l'avance, etc.). Les fiches à imprimer et à utiliser telles quelles sont acceptées, par exemple un questionnaire, une fiche d'information ou une feuille de réponses. Pour le reste, privilégie le matériel de base (papier, crayons, ballons, objets du quotidien), le jeu en mouvement ou verbal.\nRÈGLE CONTENU PRÊT À UTILISER : si l'activité repose sur des questions ou des mots (devinettes, énigmes, quiz, charades, mime, dessin à deviner, défis de logique, vrai ou faux, etc.), écris TOUT le contenu dans le déroulement : 8 éléments courts (une phrase chacun), adaptés à l'âge et au thème, chacun comme une étape distincte avec sa réponse (ex. "Devinette 1 : ... (Réponse : ...)"). L'éducatrice ne doit rien avoir à inventer. Ces étapes s'ajoutent aux consignes du jeu, même si le format montre seulement 2 à 4 étapes. Vérifie que chaque réponse est exacte.`;
 
 // Accepte les variantes que l'IA peut renvoyer (accents, majuscules, « aucun »…).
 function normaliserPreparation(v) {
@@ -1110,7 +1110,8 @@ async function askClaude(promptText, maxTokens = 3000, opts = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await sleep(900 * attempt);
     try {
-      return await askClaudeOnce(promptText, maxTokens, opts);
+      // La relance est gratuite : la personne n'a pas à payer une réponse mal formée.
+      return await askClaudeOnce(promptText, maxTokens, attempt > 0 ? { ...opts, extra: true } : opts);
     } catch (e) {
       lastErr = e;
       if (e.status !== undefined) throw e;
@@ -1168,13 +1169,24 @@ async function askClaudeBatch(prompts, maxTokens = 1500) {
     err.status = response.ok ? 502 : response.status || 0;
     throw err;
   }
-  return (data.texts || []).map((t) => {
+  const resultats = (data.texts || []).map((t) => {
     try {
       return extractJson(t);
     } catch (e) {
       return null; // une case mal formée n'annule pas toute la semaine
     }
   });
+  // Les cases ratées (souvent une réponse trop longue, coupée avant la fin)
+  // sont refaites une fois automatiquement, sans compter de génération.
+  const ratees = resultats.map((r, i) => (r ? -1 : i)).filter((i) => i >= 0).slice(0, 6);
+  await Promise.all(ratees.map(async (i) => {
+    try {
+      resultats[i] = await askClaudeOnce(`${prompts[i]}\n\nIMPORTANT : reste bref (phrases courtes) pour que le JSON soit complet du début à la fin.`, 4000, { extra: true });
+    } catch (e) {
+      console.warn("Reprise impossible :", e);
+    }
+  }));
+  return resultats;
 }
 
 // Types d'activités en rotation, pour que les cases générées séparément
@@ -1663,7 +1675,7 @@ export default function App() {
             : `\n\nPour varier (les autres idées sont générées séparément), propose ici ${WEEK_VARIETY[(offset + i) % WEEK_VARIETY.length]}.`)
         );
       });
-      const raws = await askClaudeBatch(prompts, 3000);
+      const raws = await askClaudeBatch(prompts, 3500);
       // Le lieu demandé fait foi, même si l'IA en écrit un autre.
       const results = raws.map((raw, i) => (raw ? { id: nextId(), ...raw, lieu: lieux.length ? lieux[i % lieux.length] : raw.lieu } : null)).filter(Boolean);
       const echecs = raws.length - results.length;
@@ -3642,7 +3654,7 @@ function WeeklyGridTool({ initialData }) {
             consigneType: (([type, sousType]) => typeInstruction(type, sousType, prochainAngle({ type, sousType })))(typeDuJour(cell.jour)),
           })
         ),
-        2500
+        3500
       );
       const raw = results.flatMap((r, i) =>
         (Array.isArray(r) ? r : r ? [r] : []).map((item) => ({

@@ -38,7 +38,7 @@ const PREPARATION_NIVEAUX = {
 // Matériel généré (bingo, cartes, quiz, collations, documents) : retiré de PLANIF.
 const MATERIEL_GENERE_ACTIF = false;
 
-const MATERIEL_CONSIGNE = `RÈGLE MATÉRIEL : ne propose JAMAIS d'activité qui nécessite de préparer du matériel, ni de découper ou de plastifier quoi que ce soit (bingo, cartes, jetons, étiquettes, gabarits, pièces de casse-tête, bricolage à préparer à l'avance, etc.). Les fiches à imprimer et à utiliser telles quelles sont acceptées, par exemple un questionnaire, une fiche d'information ou une feuille de réponses. Pour le reste, privilégie le matériel de base (papier, crayons, ballons, objets du quotidien), le jeu en mouvement ou verbal.`;
+const MATERIEL_CONSIGNE = `RÈGLE MATÉRIEL : ne propose JAMAIS d'activité qui nécessite de préparer du matériel, ni de découper ou de plastifier quoi que ce soit (bingo, cartes, jetons, étiquettes, gabarits, pièces de casse-tête, bricolage à préparer à l'avance, etc.). Les fiches à imprimer et à utiliser telles quelles sont acceptées, par exemple un questionnaire, une fiche d'information ou une feuille de réponses. Pour le reste, privilégie le matériel de base (papier, crayons, ballons, objets du quotidien), le jeu en mouvement ou verbal.\nRÈGLE CONTENU PRÊT À UTILISER : si l'activité repose sur des questions ou des mots (devinettes, énigmes, quiz, charades, mime, dessin à deviner, défis de logique, vrai ou faux, etc.), écris TOUT le contenu dans le déroulement : au moins 10 éléments, adaptés à l'âge et au thème, chacun comme une étape distincte avec sa réponse (ex. "Devinette 1 : ... (Réponse : ...)"). L'éducatrice ne doit rien avoir à inventer. Ces étapes s'ajoutent aux consignes du jeu, même si le format montre seulement 2 à 4 étapes. Vérifie que chaque réponse est exacte.`;
 
 // Accepte les variantes que l'IA peut renvoyer (accents, majuscules, « aucun »…).
 function normaliserPreparation(v) {
@@ -3628,7 +3628,7 @@ function WeeklyGridTool({ initialData }) {
             consigneType: (([type, sousType]) => typeInstruction(type, sousType, prochainAngle({ type, sousType })))(typeDuJour(cell.jour)),
           })
         ),
-        1500
+        2500
       );
       const raw = results.flatMap((r, i) =>
         (Array.isArray(r) ? r : r ? [r] : []).map((item) => ({

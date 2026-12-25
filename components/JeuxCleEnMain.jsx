@@ -11,7 +11,7 @@ const HIVER = [
   ["🌙", "Lune"], ["🔔", "Cloche"], ["🕯️", "Chandelle"], ["🍪", "Biscuit"],
   ["🔥", "Feu de foyer"], ["🏔️", "Montagne"], ["🏒", "Hockey"], ["🐿️", "Écureuil"],
 ];
-const NB_CARTES = 8;
+const NB_CARTES = 10;
 
 // Mélange reproductible : la carte 3 est la même à chaque impression.
 function melange(liste, graine) {
@@ -26,23 +26,47 @@ function melange(liste, graine) {
 }
 const cartes = Array.from({ length: NB_CARTES }, (_, i) => melange(HIVER, i + 1).slice(0, 16));
 
+const FLOCONS = `<span class="f f1">❄</span><span class="f f2">❄</span><span class="f f3">❄</span><span class="f f4">❄</span>`;
+
+function page(sousTitre, contenu, pied) {
+  return `<section><div class="cadre">${FLOCONS}
+<h1>Bingo d'hiver</h1><p class="sous">${sousTitre}</p>
+${contenu}
+<p class="pied">${pied}</p></div></section>`;
+}
+
 function bingoHtml() {
-  const pages = cartes.map((carte, i) => `<section>
-<h1>Bingo d'hiver</h1><p class="sous">Carte ${i + 1} · Coche l'image quand tu l'entends. 4 en ligne = BINGO !</p>
-<p class="nom">Mon nom : ______________________</p>
-<div class="grille">${carte.map(([e, mot]) => `<div class="case"><span class="img">${e}</span><span>${mot}</span></div>`).join("")}</div>
-</section>`).join("");
-  const liste = `<section><h1>Feuille de l'éducatrice</h1><p class="sous">Nommez les images dans l'ordre de votre choix et cochez-les au fur et à mesure.</p>
-<div class="liste">${HIVER.map(([e, mot]) => `<div>☐ ${e} ${mot}</div>`).join("")}</div></section>`;
+  const pages = cartes.map((carte, i) => page(
+    "Coche l'image quand tu l'entends · 4 en ligne = BINGO !",
+    `<div class="grille">${carte.map(([e, mot]) => `<div class="case"><span class="img">${e}</span><span class="mot">${mot}</span></div>`).join("")}</div>`,
+    `⛄ Carte ${i + 1} ⛄`
+  )).join("");
+  const liste = page(
+    "Feuille de l'éducatrice · nommez les images dans l'ordre de votre choix et cochez-les.",
+    `<div class="liste">${HIVER.map(([e, mot]) => `<div><i></i><span>${e}</span>${mot}</div>`).join("")}</div>`,
+    "PLANIF · planif.net"
+  );
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bingo d'hiver - PLANIF</title>
-<style>@page{size:letter;margin:12mm;}body{font-family:-apple-system,Nunito,sans-serif;color:#2F3B28;margin:16px;text-align:center;}
-section{page-break-after:always;break-after:page;margin-bottom:32px;}section:last-of-type{page-break-after:auto;break-after:auto;}
-h1{margin:0 0 4px;font-size:30px;color:#5E7350;}.sous{margin:0 0 10px;font-size:14px;}.nom{text-align:left;font-size:15px;margin:0 auto 10px;max-width:680px;}
-.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:680px;margin:0 auto;}
-.case{aspect-ratio:1;border:2px solid #5E7350;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:2px;}
-.img{font-size:clamp(30px,9vw,62px);line-height:1;}
-.liste{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;max-width:560px;margin:16px auto;font-size:18px;}
-@media print{body{margin:0;}section{margin:0;}.case{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body>${pages}${liste}</body></html>`;
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap">
+<style>@page{size:letter;margin:9mm;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Balsamiq Sans',-apple-system,sans-serif;color:#2F3B28;margin:12px;text-align:center;}
+section{page-break-after:always;break-after:page;max-width:720px;margin:0 auto 24px;}section:last-of-type{page-break-after:auto;break-after:auto;}
+.cadre{position:relative;background:#E1E9D8;border:6px solid #5E7350;border-radius:34px;padding:4% 4% 3%;}
+h1{display:inline-block;margin:0;padding:6px 30px 9px;background:#B85C32;color:#fff;border-radius:999px;font-size:clamp(24px,7vw,44px);box-shadow:0 5px 0 #8a4222;}
+.sous{margin:16px 0 14px;font-size:clamp(12px,3.4vw,17px);font-weight:700;}
+.f{position:absolute;color:#fff;line-height:1;font-size:clamp(20px,6vw,40px);}.f1{top:2%;left:4%;}.f2{top:7%;left:11%;font-size:clamp(12px,3vw,20px);}.f3{top:2%;right:4%;}.f4{top:7%;right:11%;font-size:clamp(12px,3vw,20px);}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.case{aspect-ratio:1/1.12;background:#fff;border:3px solid #8FA37E;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:3px;}
+.case:nth-child(4n+1),.case:nth-child(4n+3){border-color:#D97F52;}
+.case:nth-child(n+5):nth-child(-n+8),.case:nth-child(n+13){border-color:#8FA37E;}
+.case:nth-child(6),.case:nth-child(8),.case:nth-child(14),.case:nth-child(16){border-color:#D97F52;}
+.img{font-size:clamp(30px,10vw,70px);line-height:1;}.mot{font-size:clamp(9px,2.5vw,14px);font-weight:700;line-height:1.1;}
+.pied{margin:14px 0 0;font-size:15px;font-weight:700;color:#5E7350;}
+.liste{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left;}
+.liste div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 14px;font-size:clamp(12px,3.4vw,17px);font-weight:700;}
+.liste i{width:18px;height:18px;border:2px solid #5E7350;border-radius:5px;flex:none;}.liste span{font-size:1.4em;}
+@media print{body{margin:0;}section{margin:0 auto;width:186mm;max-width:none;}.img{font-size:52pt;}.mot{font-size:11pt;}h1{font-size:32pt;box-shadow:none;}.sous{font-size:12pt;}.case{height:47mm;aspect-ratio:auto;}.liste div{font-size:12.5pt;}.f{font-size:28pt;}.f2,.f4{font-size:14pt;}}</style></head><body>${pages}${liste}</body></html>`;
 }
 
 export default function JeuxCleEnMain({ onBack, onImprimer }) {

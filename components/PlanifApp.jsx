@@ -9,6 +9,7 @@ import {
 import Tutoriel from "./Tutoriel";
 import JeuxCleEnMain from "./JeuxCleEnMain";
 import { repartirRotations } from "../lib/rotation";
+import InstallerTelephone from "./InstallerTelephone";
 import Neige from "./Neige";
 
 // ---------- Design tokens ----------
@@ -1415,6 +1416,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [showBiblio, setShowBiblio] = useState(false);
   const [showJeux, setShowJeux] = useState(false);
+  const [showInstaller, setShowInstaller] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, [showBiblio, showJeux]);
   const [openingPortal, setOpeningPortal] = useState(false);
   const [showTopMenu, setShowTopMenu] = useState(false);
@@ -1795,6 +1797,7 @@ export default function App() {
   return (
     <div className="planif-app min-h-screen" style={{ background: COLORS.paper, fontFamily: "Nunito, sans-serif", color: COLORS.ink }}>
       <Neige />
+      {showInstaller && <InstallerTelephone onFermer={() => setShowInstaller(false)} />}
       <style>{`
         @import url('${FONT_IMPORT_URL}');
         @media print {
@@ -1848,6 +1851,12 @@ export default function App() {
                     className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
                   >
                     Revoir le tutoriel
+                  </button>
+                  <button
+                    onClick={() => { setShowTopMenu(false); setShowInstaller(true); }}
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
+                  >
+                    PLANIF sur mon téléphone
                   </button>
                   <button
                     onClick={async () => {

@@ -1827,12 +1827,6 @@ export default function App() {
                     Ma bibliothèque
                   </button>
                   <button
-                    onClick={() => { setShowTopMenu(false); setShowBiblio(false); setShowJeux(true); }}
-                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
-                  >
-                    Jeux clé en main
-                  </button>
-                  <button
                     onClick={() => { setShowTopMenu(false); window.dispatchEvent(new Event("planif-tuto")); }}
                     className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
                   >

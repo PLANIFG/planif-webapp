@@ -7,6 +7,7 @@ import {
   LayoutGrid, Eye, CalendarDays, GripVertical
 } from "lucide-react";
 import Tutoriel from "./Tutoriel";
+import JeuxCleEnMain from "./JeuxCleEnMain";
 import Neige from "./Neige";
 
 // ---------- Design tokens ----------
@@ -1400,7 +1401,8 @@ export default function App() {
   // était resté, donc parfois presque tout en bas de l'écran.
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [showBiblio, setShowBiblio] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, [showBiblio]);
+  const [showJeux, setShowJeux] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [showBiblio, showJeux]);
   const [openingPortal, setOpeningPortal] = useState(false);
   const [showTopMenu, setShowTopMenu] = useState(false);
 
@@ -1819,10 +1821,16 @@ export default function App() {
                 <div className="fixed inset-0 z-10" onClick={() => setShowTopMenu(false)} />
                 <div className="absolute right-0 top-12 z-20 bg-white border border-[#E3DACB] rounded-xl shadow-lg py-1.5 w-56">
                   <button
-                    onClick={() => { setShowTopMenu(false); setShowBiblio(true); }}
+                    onClick={() => { setShowTopMenu(false); setShowJeux(false); setShowBiblio(true); }}
                     className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
                   >
                     Ma bibliothèque
+                  </button>
+                  <button
+                    onClick={() => { setShowTopMenu(false); setShowBiblio(false); setShowJeux(true); }}
+                    className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#2B2A26] hover:bg-[#E1E9D8]"
+                  >
+                    Jeux clé en main
                   </button>
                   <button
                     onClick={() => { setShowTopMenu(false); window.dispatchEvent(new Event("planif-tuto")); }}
@@ -1869,7 +1877,9 @@ export default function App() {
         </div>
       </div>
 
-      {showBiblio ? (
+      {showJeux ? (
+        <JeuxCleEnMain onBack={() => setShowJeux(false)} onImprimer={imprimerVersion} />
+      ) : showBiblio ? (
         <BibliothequeView onBack={() => setShowBiblio(false)} onResumeJournee={resumeJourneeItem} onResumeSemaine={resumeSemaineItem} />
       ) : dayType === "semaine" ? (
         <WeeklyGridTool key={weeklyResumeKey} initialData={weeklyResumeData} />

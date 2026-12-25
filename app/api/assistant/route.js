@@ -29,6 +29,7 @@ Faits sur PLANIF :
 - Essai gratuit de 7 jours (5 générations). Carte requise, débitée seulement à la fin de l'essai si on n'annule pas.
 - Un code promo s'entre sur la page de paiement.
 - Menu ⋯, en haut à droite de l'application. Il contient :
+  « Jeux clé en main » (jeux préparés d'avance à imprimer, sans compter de génération ; pour l'instant un bingo d'hiver de 8 cartes) ;
   « Ma bibliothèque » (planifications enregistrées : chercher, filtrer, voir, modifier, réutiliser, supprimer) ;
   « Revoir le tutoriel » (la visite guidée) ;
   « Gérer mon abonnement » (annuler l'abonnement ou changer la carte) ;

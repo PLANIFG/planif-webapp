@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Tutoriel from "./Tutoriel";
 import JeuxCleEnMain from "./JeuxCleEnMain";
+import { repartirRotations } from "../lib/rotation";
 import Neige from "./Neige";
 
 // ---------- Design tokens ----------
@@ -1663,7 +1664,8 @@ export default function App() {
         );
       });
       const raws = await askClaudeBatch(prompts, 3000);
-      const results = raws.filter(Boolean).map((raw) => ({ id: nextId(), ...raw }));
+      // Le lieu demandé fait foi, même si l'IA en écrit un autre.
+      const results = raws.map((raw, i) => (raw ? { id: nextId(), ...raw, lieu: lieux.length ? lieux[i % lieux.length] : raw.lieu } : null)).filter(Boolean);
       const echecs = raws.length - results.length;
       if (results.length === 0) throw new Error("Aucune idée n'a pu être générée. Réessaie dans un instant.");
       setIdeas(results);
@@ -1689,7 +1691,7 @@ export default function App() {
       const actuel = ideas.find((i) => i.id === id)?.lieu;
       const lieuAssigne = lieux.includes(actuel) ? actuel : undefined; // on garde le lieu et son genre
       const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, consigneType: consignePourLieu(lieuAssigne, Math.floor(Math.random() * 42)), approcheIndex: Math.floor(Math.random() * 6) }));
-      setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw } : i)));
+      setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw, lieu: lieuAssigne || raw.lieu } : i)));
     } catch (e) {
       setError(friendlyGenerationError(e, "La régénération a échoué"));
     } finally {
@@ -1751,6 +1753,9 @@ export default function App() {
   const computedRows = useMemo(() => {
     const n = kept.length;
     let rotationIdx = 0;
+    const estAuto = (row) => row.type === "rotation" && !(row.labels || []).some((l) => l && l.trim());
+    // Mercredi maternelle : `kept` couvre tout le mois, on garde l'ordre des dates.
+    const repartition = dayType === "mercredi" ? null : repartirRotations(kept, groups.length, scheduleRows.filter(estAuto).length);
     return scheduleRows.map((row) => {
       if (row.type === "rotation") {
         // Si l'éducatrice a tapé un texte manuellement dans une case (via
@@ -1765,13 +1770,13 @@ export default function App() {
           });
           return { ...row, cells };
         }
-        const cells = n === 0 ? groups.map(() => null) : groups.map((_, gi) => kept[(gi + rotationIdx) % n]);
+        const cells = n === 0 ? groups.map(() => null) : repartition ? repartition[rotationIdx] : groups.map((_, gi) => kept[(gi + rotationIdx) % n]);
         rotationIdx += 1;
         return { ...row, cells };
       }
       return row;
     });
-  }, [scheduleRows, groups, kept]);
+  }, [scheduleRows, groups, kept, dayType]);
 
   const materialList = Array.from(new Set(kept.flatMap((i) => i.materiel || [])));
 
@@ -2127,6 +2132,11 @@ function IdeesView(props) {
             <div className="flex items-center gap-1 mt-2">
               {[1, 2, 3, 4, 5, 6].map((n) => <Chip key={n} active={count === n} onClick={() => setCount(n)}>{n}</Chip>)}
             </div>
+            {lieux.length > 0 && lieux.length < count && (
+              <p role="status" className="text-sm font-semibold mt-3 px-4 py-3 bg-[#FBF3E4] text-[#7A5A1E]" style={{ borderRadius: 16 }}>
+                Vous avez {count} groupes, mais {lieux.length === 1 ? "un seul lieu choisi" : `${lieux.length} lieux choisis`} : deux groupes pourraient se retrouver au même endroit en même temps. Ajoutez {count - lieux.length === 1 ? "un lieu" : `${count - lieux.length} lieux`} pour l'éviter.
+              </p>
+            )}
           </div>
         )}
 
@@ -3918,7 +3928,7 @@ function WeeklyGridTool({ initialData }) {
               {jours.map((j, idx) => (
                 <div key={j.id} className="bg-white border border-[#DCD3C2] p-2" style={{ borderRadius: 18 }}>
                   <div className="flex items-center gap-2">
-                    <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-28 focus:outline-none" />
+                    <input value={j.name} onChange={(e) => renameJour(idx, e.target.value)} className="text-sm font-semibold w-20 sm:w-28 focus:outline-none" />
                     <span className="text-[#B3A990] text-xs">lieu :</span>
                     <input value={j.lieu} onChange={(e) => renameJourLieu(idx, e.target.value)} placeholder="Ex. Gymnase" className="text-sm flex-1 min-w-0 focus:outline-none" />
                     <IconBtn danger title="Retirer" onClick={() => removeJour(idx)}><Trash2 size={13} /></IconBtn>
@@ -4043,7 +4053,7 @@ function WeeklyGridTool({ initialData }) {
                           />
                           <div className="flex gap-1.5 mb-2">
                             <TextField value={cell.local} onChange={(v) => setCell(jourObj.name, periode, { local: v })} placeholder="Local" />
-                            <TextField value={cell.duree} onChange={(v) => setCell(jourObj.name, periode, { duree: v })} placeholder="Durée" className="max-w-[90px]" />
+                            <TextField value={cell.duree} onChange={(v) => setCell(jourObj.name, periode, { duree: v })} placeholder="Durée" className="max-w-[124px]" />
                           </div>
                           <div className="flex flex-wrap gap-1 mb-2">
                             {DOMAINES.map((d) => (

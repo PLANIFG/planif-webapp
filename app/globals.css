@@ -5,3 +5,13 @@
 body {
   margin: 0;
 }
+
+/* Sur téléphone, iOS agrandit et décale la page quand on touche un champ dont
+   l'écriture fait moins de 16 px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

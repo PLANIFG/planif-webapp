@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Tutoriel from "./Tutoriel";
 import JeuxCleEnMain from "./JeuxCleEnMain";
+import { repartirRotations } from "../lib/rotation";
 import Neige from "./Neige";
 
 // ---------- Design tokens ----------
@@ -1663,7 +1664,8 @@ export default function App() {
         );
       });
       const raws = await askClaudeBatch(prompts, 3000);
-      const results = raws.filter(Boolean).map((raw) => ({ id: nextId(), ...raw }));
+      // Le lieu demandé fait foi, même si l'IA en écrit un autre.
+      const results = raws.map((raw, i) => (raw ? { id: nextId(), ...raw, lieu: lieux.length ? lieux[i % lieux.length] : raw.lieu } : null)).filter(Boolean);
       const echecs = raws.length - results.length;
       if (results.length === 0) throw new Error("Aucune idée n'a pu être générée. Réessaie dans un instant.");
       setIdeas(results);
@@ -1689,7 +1691,7 @@ export default function App() {
       const actuel = ideas.find((i) => i.id === id)?.lieu;
       const lieuAssigne = lieux.includes(actuel) ? actuel : undefined; // on garde le lieu et son genre
       const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, consigneType: consignePourLieu(lieuAssigne, Math.floor(Math.random() * 42)), approcheIndex: Math.floor(Math.random() * 6) }));
-      setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw } : i)));
+      setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw, lieu: lieuAssigne || raw.lieu } : i)));
     } catch (e) {
       setError(friendlyGenerationError(e, "La régénération a échoué"));
     } finally {
@@ -1751,6 +1753,9 @@ export default function App() {
   const computedRows = useMemo(() => {
     const n = kept.length;
     let rotationIdx = 0;
+    const estAuto = (row) => row.type === "rotation" && !(row.labels || []).some((l) => l && l.trim());
+    // Mercredi maternelle : `kept` couvre tout le mois, on garde l'ordre des dates.
+    const repartition = dayType === "mercredi" ? null : repartirRotations(kept, groups.length, scheduleRows.filter(estAuto).length);
     return scheduleRows.map((row) => {
       if (row.type === "rotation") {
         // Si l'éducatrice a tapé un texte manuellement dans une case (via
@@ -1765,13 +1770,13 @@ export default function App() {
           });
           return { ...row, cells };
         }
-        const cells = n === 0 ? groups.map(() => null) : groups.map((_, gi) => kept[(gi + rotationIdx) % n]);
+        const cells = n === 0 ? groups.map(() => null) : repartition ? repartition[rotationIdx] : groups.map((_, gi) => kept[(gi + rotationIdx) % n]);
         rotationIdx += 1;
         return { ...row, cells };
       }
       return row;
     });
-  }, [scheduleRows, groups, kept]);
+  }, [scheduleRows, groups, kept, dayType]);
 
   const materialList = Array.from(new Set(kept.flatMap((i) => i.materiel || [])));
 
@@ -1793,8 +1798,6 @@ export default function App() {
           .planif-app .rounded-2xl:not(.print-page):not(.print-page *) { border-radius: 26px; background: #fff; border: 2px solid #8FA37E; }
           .planif-app .rounded-xl:not(.print-page *), .planif-app .rounded-lg:not(.print-page *) { border-radius: 999px; }
           .planif-app textarea.rounded-lg, .planif-app .absolute.rounded-xl { border-radius: 18px; }
-          /* Les blocs (pas les boutons) gardent des coins arrondis, sinon un grand cercle passe derrière le contenu. */
-          .planif-app div.rounded-xl:not(.print-page *) { border-radius: 20px; }
           .planif-app button[style*="rgb(124, 144, 112)"]:not(.chip-on) { background: #5E7350 !important; color: #fff !important; border: 2px solid #2F3B28; border-bottom-width: 5px; border-radius: 999px; }
           .planif-app span[class*="text-[26px]"] { font-size: 21px; max-width: calc(100% - 56px); }
           .planif-app .chip-on { background: #B85C32 !important; color: #fff !important; }

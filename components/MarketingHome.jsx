@@ -206,7 +206,6 @@ export default function MarketingHome() {
             </a>
             <nav className="nav-liens">
               <a href="#fonctionnalites">Fonctionnalités</a>
-              <a href="#demo">Démo</a>
               <a href="#tarifs">Tarifs</a>
               <a href="#apropos">À propos</a>
               <a href="/login" className="btn-nav-connexion">Connexion</a>
@@ -221,7 +220,6 @@ export default function MarketingHome() {
           </div>
           <div className={`conteneur menu-mobile ${menuOuvert ? "ouvert" : ""}`}>
             <a href="#fonctionnalites" onClick={() => setMenuOuvert(false)}>Fonctionnalités</a>
-            <a href="#demo" onClick={() => setMenuOuvert(false)}>Démo</a>
             <a href="#tarifs" onClick={() => setMenuOuvert(false)}>Tarifs</a>
             <a href="#apropos" onClick={() => setMenuOuvert(false)}>À propos</a>
             <a href="/login" className="btn-nav-connexion">Connexion</a>
@@ -287,24 +285,6 @@ export default function MarketingHome() {
           </div>
         </section>
 
-        <section id="demo" className="section-demo">
-          <div className="conteneur">
-            <div className="demo-mise-en-page">
-              <div className="demo-telephone">
-                <video
-                  src="/accueil/demo.mp4"
-                  controls
-                  playsInline
-                  preload="metadata"
-                />
-              </div>
-              <div className="demo-texte">
-                <h2>Voyez PLANIF en action</h2>
-                <p>Un aperçu rapide de la navigation dans l'application : comment générer une planification, ajuster le matériel et retrouver ses activités en un coup d'œil.</p>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section id="apropos">
           <div className="conteneur">

@@ -264,6 +264,16 @@ export default function MarketingHome() {
                 <p>Journée pédagogique, après-midi de concertation, mercredi maternelle et grille hebdomadaire — chacun adapté à sa réalité.</p>
               </div>
               <div className="carte-fonction">
+                <div className="icone-img"><img src="/accueil/genres.jpg" alt="Choix du genre d'activité pour chaque jour" /></div>
+                <h3>Le genre d'activité au choix</h3>
+                <p>Bouger, Bricoler, Cuisiner, Calme ou « Inspire-moi » : choisissez pour chaque jour, selon le lieu.</p>
+              </div>
+              <div className="carte-fonction">
+                <div className="icone-img"><img src="/accueil/grille.jpg" alt="Grille de la semaine modifiable dans PLANIF" /></div>
+                <h3>Modifiable case par case</h3>
+                <p>Changez un nom, un local ou une durée, ou demandez une autre idée pour une seule case.</p>
+              </div>
+              <div className="carte-fonction">
                 <div className="icone-img"><img src="/accueil/rotation.jpg" alt="Horaire de rotation généré dans PLANIF" /></div>
                 <h3>Horaires de rotation</h3>
                 <p>Les groupes et les plateaux tournent automatiquement, avec un horaire clair et imprimable pour l'équipe.</p>
@@ -282,6 +292,11 @@ export default function MarketingHome() {
                 <div className="icone-img"><img src="/accueil/biblio.jpg" alt="Bibliothèque de planifications dans PLANIF" /></div>
                 <h3>Bibliothèque personnelle</h3>
                 <p>Retrouvez, rouvrez et modifiez vos planifications précédentes en un instant.</p>
+              </div>
+              <div className="carte-fonction">
+                <div className="icone-img"><img src="/accueil/assistant.jpg" alt="Assistant automatique de PLANIF" /></div>
+                <h3>Une question ? L'assistant répond</h3>
+                <p>Un assistant automatique vous guide dans PLANIF, et vous pouvez toujours écrire à Geneviève.</p>
               </div>
             </div>
           </div>

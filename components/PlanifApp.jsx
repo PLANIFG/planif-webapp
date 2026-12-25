@@ -3127,7 +3127,7 @@ const weeklyCellKey = (jour, periode) => `${jour}__${periode}`;
 const weeklyEmptyCell = () => ({ activite: "", local: "", domaines: [], remarques: "", description: "", materiel: [], amorce: "", duree: "", resume: "", preparation: "" });
 
 // Genre d'activité choisi par jour. Vide = « Inspire-moi » (PLANIF choisit).
-const TYPES_ACTIVITE = [["Bouger", "🏃"], ["Bricoler", "🎨"], ["Cuisiner", "🍪"], ["Calme", "🤫"]];
+const TYPES_ACTIVITE = ["Bouger", "Bricoler", "Cuisiner", "Calme"];
 const SOUS_TYPES_BOUGER = ["Relais", "Équipe", "Obstacles"];
 function typeInstruction(type, sousType) {
   const consignes = {
@@ -3814,11 +3814,11 @@ function WeeklyGridTool({ initialData }) {
                     <IconBtn danger title="Retirer" onClick={() => removeJour(idx)}><Trash2 size={13} /></IconBtn>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {[...TYPES_ACTIVITE, ["", "✨"]].map(([type, icone]) => {
+                    {[...TYPES_ACTIVITE, ""].map((type) => {
                       const choisi = (j.type || "") === type;
                       return (
                         <button key={type || "inspire"} aria-pressed={choisi} onClick={() => choisirType(idx, type)} className="text-xs font-bold px-2.5 py-1.5 rounded-full border border-[#DCD3C2]" style={choisi ? { background: "#B85C32", color: "#fff", borderColor: "#B85C32" } : { background: "#fff" }}>
-                          {icone} {type || "Inspire-moi"}
+                          {type || "Inspire-moi"}
                         </button>
                       );
                     })}

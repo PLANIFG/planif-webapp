@@ -134,7 +134,7 @@ export async function POST(request) {
     // Chaque prompt est envoyé en parallèle. La réponse est diffusée en
     // streaming (des espaces de « maintien » toutes les 5 s, puis le JSON
     // final) : Netlify accorde alors 60 s au lieu d'environ 26 s.
-    const perCallTokens = Math.min(Number(maxTokens) || 1500, 3000);
+    const perCallTokens = Math.min(Number(maxTokens) || 1500, 4000);
     const callOne = async (p) => {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",

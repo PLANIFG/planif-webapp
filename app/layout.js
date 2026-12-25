@@ -12,6 +12,7 @@ export const metadata = {
   },
   description: DESCRIPTION,
   applicationName: "PLANIF",
+  appleWebApp: { capable: true, title: "PLANIF", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

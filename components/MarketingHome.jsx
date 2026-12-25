@@ -307,7 +307,7 @@ export default function MarketingHome() {
             <div className="demo-mise-en-page">
               <div className="demo-telephone">
                 <video
-                  src="/accueil/decouverte.mp4"
+                  src="/accueil/presentation.mp4"
                   poster="/accueil/decouverte.jpg"
                   aria-label="Aperçu de PLANIF en vidéo, sans son"
                   controls

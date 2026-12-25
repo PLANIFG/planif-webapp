@@ -1282,7 +1282,7 @@ function adaptationInstruction(ages) {
   return "";
 }
 
-function buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, approcheIndex }) {
+function buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, approcheIndex, consigneType = "" }) {
   return `Tu conçois des activités pour des journées pédagogiques en milieu scolaire (élèves du primaire).
 
 Thème : "${theme}"
@@ -1291,7 +1291,7 @@ ${lieuAssigne ? `Lieu à utiliser pour CETTE activité : "${lieuAssigne}" — n'
 ${agesInstruction(ages, approcheIndex)}${adaptationInstruction(ages)}
 Propose UNE nouvelle idée d'activité, différente de celles-ci : ${avoidNames.join(", ") || "aucune"}.
 IMPORTANT : ${isMercredi ? "l'activité doit durer 30 MINUTES MAXIMUM (c'est le temps alloué par bloc de rotation)." : "l'activité doit durer 60 minutes MAXIMUM (idéalement 30 à 60 minutes)."}
-${lieuAssigne && activiteEstCuisine(lieuAssigne) ? `\nIMPORTANT : cette activité se déroule à la Cuisine — c'est donc une recette. Dans le champ "materiel", écris chaque ingrédient AVEC sa quantité précise (ex. "2 tasses de farine", "1/2 tasse de cassonade"), pas seulement le nom de l'ingrédient. La recette doit être INDIVIDUELLE : chaque élève prépare sa propre portion, seul ou presque. Donne donc toutes les quantités pour UN SEUL élève (petites quantités faciles à mesurer : cuillères, 1/4 tasse, 1 tranche, etc.) et choisis des recettes qui se réalisent bien en petite portion (muffin ou biscuit individuel, collation à assembler, mélange simple), jamais un gâteau ou une grande recette à partager. Le matériel de cuisine est lui aussi individuel (un bol, une cuillère, un contenant par élève). Ajoute en dernière ligne du matériel la mention : Quantités pour 1 élève (multiplier par le nombre d'élèves).\n` : ""}
+${consigneType}${!consigneType && lieuAssigne && activiteEstCuisine(lieuAssigne) ? `\nIMPORTANT : cette activité se déroule à la Cuisine — c'est donc une recette. Dans le champ "materiel", écris chaque ingrédient AVEC sa quantité précise (ex. "2 tasses de farine", "1/2 tasse de cassonade"), pas seulement le nom de l'ingrédient. La recette doit être INDIVIDUELLE : chaque élève prépare sa propre portion, seul ou presque. Donne donc toutes les quantités pour UN SEUL élève (petites quantités faciles à mesurer : cuillères, 1/4 tasse, 1 tranche, etc.) et choisis des recettes qui se réalisent bien en petite portion (muffin ou biscuit individuel, collation à assembler, mélange simple), jamais un gâteau ou une grande recette à partager. Le matériel de cuisine est lui aussi individuel (un bol, une cuillère, un contenant par élève). Ajoute en dernière ligne du matériel la mention : Quantités pour 1 élève (multiplier par le nombre d'élèves).\n` : ""}
 Écris aussi une courte amorce (3 à 5 phrases, à dire directement aux enfants) pour capter leur attention et introduire l'activité de façon vivante.
 ${MATERIEL_CONSIGNE}
 
@@ -1410,6 +1410,9 @@ export default function App() {
   const [ages, setAges] = useState(["4-6 ans", "7-9 ans", "10-12 ans"]);
   const [lieuxOptions, setLieuxOptions] = useState(DEFAULT_LIEUX);
   const [lieux, setLieux] = useState(["Gymnase", "Cuisine", "Labo créatif"]);
+  // Genre d'activité voulu dans chaque lieu (absent = « Inspire-moi »).
+  const [typesLieux, setTypesLieux] = useState({});
+  const consignePourLieu = (l) => typeInstruction(typesLieux[l]?.type, typesLieux[l]?.sousType);
   const addLieuOption = (name) => {
     const clean = name.trim();
     if (!clean || lieuxOptions.includes(clean)) return;
@@ -1499,6 +1502,7 @@ export default function App() {
     // recherche.
     setTheme("");
     setLieux(["Gymnase", "Cuisine", "Labo créatif"]);
+    setTypesLieux({});
     // Le matériel généré automatiquement (bingo, cartes, quiz, etc.) est
     // propre à chaque planification — il ne doit pas non plus survivre
     // d'un mode à l'autre.
@@ -1647,9 +1651,12 @@ export default function App() {
       const offset = Math.floor(Math.random() * WEEK_VARIETY.length);
       const prompts = Array.from({ length: effectiveCount }, (_, i) => {
         const lieuAssigne = lieux.length > 0 ? lieux[i % lieux.length] : undefined;
+        const consigneType = consignePourLieu(lieuAssigne);
         return (
-          buildSinglePrompt({ theme, ages, lieux, avoidNames: [], isMercredi, lieuAssigne, approcheIndex: i }) +
-          `\n\nPour varier (les autres idées sont générées séparément), propose ici ${WEEK_VARIETY[(offset + i) % WEEK_VARIETY.length]}.`
+          buildSinglePrompt({ theme, ages, lieux, avoidNames: [], isMercredi, lieuAssigne, approcheIndex: i, consigneType }) +
+          (consigneType
+            ? `\n\nD'autres idées sont générées séparément : sois original tout en respectant le type demandé.`
+            : `\n\nPour varier (les autres idées sont générées séparément), propose ici ${WEEK_VARIETY[(offset + i) % WEEK_VARIETY.length]}.`)
         );
       });
       const raws = await askClaudeBatch(prompts, 3000);
@@ -1676,7 +1683,9 @@ export default function App() {
     setError("");
     try {
       const avoidNames = ideas.map((i) => i.nom);
-      const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, approcheIndex: Math.floor(Math.random() * 6) }));
+      const actuel = ideas.find((i) => i.id === id)?.lieu;
+      const lieuAssigne = lieux.includes(actuel) ? actuel : undefined; // on garde le lieu et son genre
+      const raw = await askClaude(buildSinglePrompt({ theme, ages, lieux, avoidNames, isMercredi, lieuAssigne, consigneType: consignePourLieu(lieuAssigne), approcheIndex: Math.floor(Math.random() * 6) }));
       setIdeas((cur) => cur.map((i) => (i.id === id ? { id, ...raw } : i)));
     } catch (e) {
       setError(friendlyGenerationError(e, "La régénération a échoué"));
@@ -1872,7 +1881,7 @@ export default function App() {
               anneeMois={anneeMois} setAnneeMois={setAnneeMois} mercredis={mercredis} effectiveCount={effectiveCount}
               activitesParMercredi={activitesParMercredi} setActivitesParMercredi={setActivitesParMercredi}
               theme={theme} setTheme={setTheme} ages={ages} setAges={setAges}
-              lieux={lieux} setLieux={setLieux} lieuxOptions={lieuxOptions}
+              lieux={lieux} setLieux={setLieux} typesLieux={typesLieux} setTypesLieux={setTypesLieux} lieuxOptions={lieuxOptions}
               addLieuOption={addLieuOption} renameLieuOption={renameLieuOption} removeLieuOption={removeLieuOption}
               count={count} setCount={setCount}
               ideas={ideas} kept={kept} loading={loading} regeneratingId={regeneratingId} error={error} editingId={editingId}
@@ -1962,7 +1971,7 @@ function IdeesView(props) {
   const {
     dayType, applyDayType, isMercredi, moisIndex, setMoisIndex, anneeMois, setAnneeMois, mercredis, effectiveCount,
     activitesParMercredi, setActivitesParMercredi,
-    theme, setTheme, ages, setAges, lieux, setLieux, lieuxOptions, addLieuOption, renameLieuOption, removeLieuOption,
+    theme, setTheme, ages, setAges, lieux, setLieux, typesLieux, setTypesLieux, lieuxOptions, addLieuOption, renameLieuOption, removeLieuOption,
     count, setCount,
     ideas, kept, loading, regeneratingId, error, editingId, setEditingId,
     generateBatch, regenerateOne, updateIdea, updateListField, addListItem, removeListItem,
@@ -1979,7 +1988,7 @@ function IdeesView(props) {
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <Tutoriel nom="idees" etapes={[
         { cible: "i-theme", titre: "Le thème", texte: "Choisissez un thème dans la liste ou écrivez le vôtre. Il est nécessaire pour générer." },
-        { cible: "i-lieux", titre: "Vos lieux", texte: "Touchez les lieux disponibles." },
+        { cible: "i-lieux", titre: "Vos lieux", texte: "Touchez les lieux disponibles, puis choisissez le genre d'activité pour chacun. « Inspire-moi » laisse PLANIF choisir." },
         { cible: "i-generer", titre: "Générez", texte: "Touchez ce bouton, puis gardez les activités qui vous plaisent." },
       ]} />
       <div>
@@ -2062,6 +2071,17 @@ function IdeesView(props) {
             <Plus size={14} /> Ajouter
           </button>
         </div>
+        {lieux.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <label className="text-xs font-semibold text-[#7A7362] uppercase tracking-wide">Genre d'activité par lieu</label>
+            {lieux.map((l) => (
+              <ChoixType
+                key={l} lieu={l} valeur={typesLieux[l]}
+                onChange={(type, sousType = "") => setTypesLieux((c) => ({ ...c, [l]: { type, sousType } }))}
+              />
+            ))}
+          </div>
+        )}
         <div className="mb-2" />
 
         {isMercredi ? (
@@ -3168,6 +3188,32 @@ function typeInstruction(type, sousType) {
   const sous = { Relais: "une COURSE À RELAIS", "Équipe": "un JEU D'ÉQUIPE", Obstacles: "un PARCOURS À OBSTACLES" };
   const demande = (type === "Bouger" && sous[sousType]) || consignes[type];
   return demande ? `\nTYPE D'ACTIVITÉ DEMANDÉ (obligatoire) : ${demande}. L'activité doit être réalisable dans le lieu indiqué.\n` : "";
+}
+
+function ChoixType({ lieu, valeur, onChange }) {
+  const type = valeur?.type || "";
+  const sousType = valeur?.sousType || "";
+  return (
+    <div className="choix-lieu border border-[#DCD3C2] bg-white px-3 py-2.5" style={{ borderRadius: 16 }}>
+      <p className="text-sm font-semibold">{lieu}</p>
+      <div className="flex flex-wrap gap-1.5 mt-1.5">
+        {[...TYPES_ACTIVITE, ""].map((t) => (
+          <button key={t || "inspire"} type="button" aria-pressed={type === t} onClick={() => onChange(t)} className="text-xs font-bold px-2.5 py-1.5 rounded-full border border-[#DCD3C2]" style={type === t ? { background: "#B85C32", color: "#fff", borderColor: "#B85C32" } : { background: "#fff" }}>
+            {t || "Inspire-moi"}
+          </button>
+        ))}
+      </div>
+      {type === "Bouger" && (
+        <div className="flex flex-wrap gap-1.5 mt-1.5 pl-3">
+          {[...SOUS_TYPES_BOUGER, ""].map((sous) => (
+            <button key={sous || "peu"} type="button" aria-pressed={sousType === sous} onClick={() => onChange("Bouger", sous)} className="text-xs px-2.5 py-1 rounded-full border border-[#8FA37E]" style={sousType === sous ? { background: "#5E7350", color: "#fff" } : { background: "#fff" }}>
+              {sous || "Peu importe"}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function weeklyBuildWeekPrompt({ theme, ages, cellsToFill, variety, consigneType = "" }) {

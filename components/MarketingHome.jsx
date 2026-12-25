@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import OffreBoxingDay from "./OffreBoxingDay";
 
 export default function MarketingHome() {
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -227,6 +228,8 @@ export default function MarketingHome() {
             <a href="/login" className="btn-nav-connexion">Connexion</a>
           </div>
         </header>
+
+        <OffreBoxingDay />
 
         <section className="hero">
           <div className="conteneur">

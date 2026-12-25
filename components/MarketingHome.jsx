@@ -137,7 +137,7 @@ export default function MarketingHome() {
           box-shadow: 0 40px 70px -30px rgba(58,70,51,0.4); border: 6px solid var(--dore-fonce);
           flex-shrink:0;
         }
-        .planif-accueil .demo-telephone video{ width:100%; display:block; aspect-ratio: 9/19.5; object-fit:cover; }
+        .planif-accueil .demo-telephone video{ width:100%; display:block; aspect-ratio: 720/1500; object-fit:cover; }
 
         .planif-accueil .bandeau-mission{
           background: var(--encre); color: var(--papier); border-radius: 20px; padding: 44px 38px;
@@ -206,6 +206,7 @@ export default function MarketingHome() {
             </a>
             <nav className="nav-liens">
               <a href="#fonctionnalites">Fonctionnalités</a>
+              <a href="#demo">Vidéo</a>
               <a href="#tarifs">Tarifs</a>
               <a href="#apropos">À propos</a>
               <a href="/login" className="btn-nav-connexion">Connexion</a>
@@ -220,6 +221,7 @@ export default function MarketingHome() {
           </div>
           <div className={`conteneur menu-mobile ${menuOuvert ? "ouvert" : ""}`}>
             <a href="#fonctionnalites" onClick={() => setMenuOuvert(false)}>Fonctionnalités</a>
+            <a href="#demo" onClick={() => setMenuOuvert(false)}>Vidéo</a>
             <a href="#tarifs" onClick={() => setMenuOuvert(false)}>Tarifs</a>
             <a href="#apropos" onClick={() => setMenuOuvert(false)}>À propos</a>
             <a href="/login" className="btn-nav-connexion">Connexion</a>
@@ -285,6 +287,26 @@ export default function MarketingHome() {
           </div>
         </section>
 
+        <section id="demo" className="section-demo">
+          <div className="conteneur">
+            <div className="demo-mise-en-page">
+              <div className="demo-telephone">
+                <video
+                  src="/accueil/decouverte.mp4"
+                  poster="/accueil/decouverte.jpg"
+                  aria-label="Aperçu de PLANIF en vidéo, sans son"
+                  controls
+                  playsInline
+                  preload="metadata"
+                />
+              </div>
+              <div className="demo-texte">
+                <h2>Voyez PLANIF en action</h2>
+                <p>Du choix du thème à la planification prête à imprimer : un aperçu en moins de 40 secondes.</p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section id="apropos">
           <div className="conteneur">

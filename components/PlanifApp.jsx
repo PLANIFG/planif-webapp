@@ -2513,6 +2513,7 @@ function PrintView({ theme, dateLabel, groups, computedRows, scheduleRows, kept,
 }) {
    const [savingBiblio, setSavingBiblio] = useState(false);
   const [biblioSaved, setBiblioSaved] = useState(false);
+  const [biblioErreur, setBiblioErreur] = useState(false);
   const [photoResultat, setPhotoResultat] = useState({}); // { [activityId]: image }
   const photoResultatEnCours = useRef({});
   useEffect(() => {
@@ -2821,10 +2822,9 @@ ${dateLabel ? `<p style="color:#7A7362;">${escapeHtml(dateLabel)}</p>` : ""}
 <table style="margin-top:16px;"><thead><tr><th style="text-align:left;padding:10px;background:#7C9070;color:white;font-size:11px;text-transform:uppercase;">Heure</th>${headerCells}</tr></thead><tbody>${rowsHtml}</tbody></table>
 ${materialList.length ? `<h2 style="color:#54634A;margin-top:24px;">Matériel</h2><ul style="list-style:none;padding-left:0;">${materialHtml}</ul>` : ""}
 ${fichesHtml}
-<p style="margin-top:24px;color:#B3A990;font-size:12px;">Ouvrez le menu de partage de votre navigateur pour imprimer ou enregistrer en PDF.</p>
 <script>(function(){function fit(){var max=940;var f=document.querySelectorAll(".fiche");for(var i=0;i<f.length;i++){var el=f[i];el.style.zoom=1;for(var k=0;k<4;k++){var h=el.getBoundingClientRect().height;if(h<=max)break;el.style.zoom=(parseFloat(el.style.zoom)*max/h*0.98).toString();}}}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);})();</script></body></html>`;
 
-    enregistrerVersionImprimable(html, `${(theme || "planification").replace(/[^a-z0-9]+/gi, "-")}.html`);
+    imprimerVersion(html, `${(theme || "planification").replace(/[^a-z0-9]+/gi, "-")}.html`);
   };
 
   return (
@@ -3017,14 +3017,13 @@ ${fichesHtml}
 
       <div className="no-print flex flex-wrap justify-end gap-2 pb-6">
         <button onClick={openPrintableInNewTab} className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white" style={{ background: COLORS.moss }}>
-          <Printer size={14} /> Télécharger la version imprimable
+          <Printer size={14} /> Imprimer / PDF
         </button>
         <button
           onClick={async () => {
             setSavingBiblio(true);
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-              await supabase.from("library_items").insert({
+            setBiblioErreur(false);
+            const ok = await enregistrerAvecVerification((user) => supabase.from("library_items").insert({
                 user_id: user.id,
                 title: theme || "Sans titre",
                 payload: {
@@ -3042,18 +3041,19 @@ ${fichesHtml}
                   
                   bingoMots, cartesItems, collationIdees, quizQuestions, materielGenere,
                 },
-              });
-            }
+              }));
             setSavingBiblio(false);
-            setBiblioSaved(true);
-            setTimeout(() => setBiblioSaved(false), 2000);
+            setBiblioErreur(!ok);
+            setBiblioSaved(ok);
+            if (ok) setTimeout(() => setBiblioSaved(false), 2000);
           }}
           disabled={savingBiblio || (dayType !== "libre" && kept.length === 0)}
           className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border-2 disabled:opacity-50"
           style={{ color: COLORS.moss, borderColor: COLORS.moss }}
         >
-          {savingBiblio ? "Enregistrement…" : biblioSaved ? "✓ Enregistré" : "Enregistrer dans ma bibliothèque"}
+          {savingBiblio ? "Enregistrement…" : biblioSaved ? "✓ Enregistré" : biblioErreur ? "Réessayer l'enregistrement" : "Enregistrer dans ma bibliothèque"}
         </button>
+      {biblioErreur && <p role="alert" className="w-full text-right text-sm font-semibold" style={{ color: "#A33A22" }}>{MESSAGE_PAS_ENREGISTRE}</p>}
       </div>
     </div>
   );
@@ -3073,7 +3073,36 @@ function escapeHtml(str) {
   return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// Enregistrer la version imprimable (un fichier .html).
+const MESSAGE_PAS_ENREGISTRE = "Pas enregistré. Vérifie ta connexion et réessaie ; si ça continue, reconnecte-toi.";
+
+// Vrai seulement si la base de données a confirmé l'écriture.
+async function enregistrerAvecVerification(ecrire) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+    const { error } = await ecrire(user);
+    if (error) console.warn("Enregistrement refusé :", error);
+    return !error;
+  } catch (e) {
+    console.warn("Enregistrement impossible :", e);
+    return false;
+  }
+}
+
+// Ouvre la version imprimable et la fenêtre d'impression, d'où on peut
+// choisir « Enregistrer en PDF ». Si la fenêtre est bloquée, on retombe sur
+// l'enregistrement du fichier .html.
+function imprimerVersion(html, nomFichier) {
+  const w = window.open("", "_blank");
+  if (!w) { enregistrerVersionImprimable(html, nomFichier); return; }
+  const barre = `<style>.barre-pdf{position:sticky;top:0;z-index:9;text-align:center;padding:10px;background:#fff;}.barre-pdf button{font:700 15px -apple-system,sans-serif;color:#fff;background:#5E7350;border:0;border-radius:999px;padding:12px 22px;}@media print{.barre-pdf{display:none;}}</style><div class="barre-pdf"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div>`;
+  const auto = `<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},400);});</script>`;
+  w.document.open();
+  w.document.write(html.replace("<body>", () => "<body>" + barre).replace("</body></html>", () => auto + "</body></html>"));
+  w.document.close();
+}
+
+// Enregistrer la version imprimable (un fichier .html) : repli seulement.
 // - Mobile : feuille de partage du système (« Enregistrer dans Fichiers » sur
 //   iPhone) — ni le téléchargement forcé ni un simple onglet ne la donnent.
 // - Ordinateur : vraie fenêtre « Enregistrer sous » (Chrome/Edge). Contrairement
@@ -3224,9 +3253,11 @@ function WeeklyGridTool({ initialData }) {
       : ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"].map((name) => ({ id: `jour-${name.toLowerCase()}`, name, lieu: "" }))
   );
   const [savingLieux, setSavingLieux] = useState(false);
+  const [lieuxErreur, setLieuxErreur] = useState(false);
   const [lieuxSaved, setLieuxSaved] = useState(false);
   const [savingBiblio, setSavingBiblio] = useState(false);
   const [biblioSaved, setBiblioSaved] = useState(false);
+  const [biblioErreur, setBiblioErreur] = useState(false);
   const [bingoMots, setBingoMots] = useState(initialData?.bingoMots || {}); // { [jour__periode]: string[] }
   const bingoEnCours = useRef({});
   const [cartesItemsWeek, setCartesItemsWeek] = useState(initialData?.cartesItems || {}); // { [jour__periode]: string[] }
@@ -3735,10 +3766,9 @@ function WeeklyGridTool({ initialData }) {
                 <div style="font-size:13px;color:#2B2A26;white-space:pre-line;">${escapeHtml(notesSemaine || "—")}</div>
               </div>
               ${fichesHtml.join("")}
-<p style="margin-top:24px;color:#B3A990;font-size:12px;">Ouvrez le menu de partage de votre navigateur pour imprimer ou enregistrer en PDF.</p>
 <script>(function(){function fit(){var max=690;var f=document.querySelectorAll(".fiche");for(var i=0;i<f.length;i++){var el=f[i];el.style.zoom=1;for(var k=0;k<4;k++){var h=el.getBoundingClientRect().height;if(h<=max)break;el.style.zoom=(parseFloat(el.style.zoom)*max/h*0.98).toString();}}}window.addEventListener("load",fit);window.addEventListener("beforeprint",fit);})();</script></body></html>`;
 
-    enregistrerVersionImprimable(html, `${(theme || groupeNom || semaine || "grille-hebdomadaire").replace(/[^a-z0-9]+/gi, "-")}.html`);
+    imprimerVersion(html, `${(theme || groupeNom || semaine || "grille-hebdomadaire").replace(/[^a-z0-9]+/gi, "-")}.html`);
   };
 
   const fiches = [];
@@ -3842,24 +3872,24 @@ function WeeklyGridTool({ initialData }) {
             <button
               onClick={async () => {
                 setSavingLieux(true);
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                  await supabase.from("user_settings").upsert({
+                setLieuxErreur(false);
+                const ok = await enregistrerAvecVerification((user) => supabase.from("user_settings").upsert({
                     user_id: user.id,
                     jours_lieux: jours.map((j) => ({ name: j.name, lieu: j.lieu, type: j.type || "", sousType: j.sousType || "" })),
                     updated_at: new Date().toISOString(),
-                  });
-                }
+                  }));
                 setSavingLieux(false);
-                setLieuxSaved(true);
-                setTimeout(() => setLieuxSaved(false), 2000);
+                setLieuxErreur(!ok);
+                setLieuxSaved(ok);
+                if (ok) setTimeout(() => setLieuxSaved(false), 2000);
               }}
               disabled={savingLieux}
               className="mt-3 w-full text-center text-sm font-semibold text-white py-2.5 rounded-lg disabled:opacity-50"
               style={{ background: COLORS.moss }}
             >
-              {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : "Enregistrer lieux et choix"}
+              {savingLieux ? "Enregistrement…" : lieuxSaved ? "✓ Enregistré" : lieuxErreur ? "Réessayer l'enregistrement" : "Enregistrer lieux et choix"}
             </button>
+            {lieuxErreur && <p role="alert" className="mt-2 text-sm font-semibold" style={{ color: "#A33A22" }}>{MESSAGE_PAS_ENREGISTRE}</p>}
           </SectionCard></div>
 
           <div data-tuto="s-periodes"><SectionCard>
@@ -4181,14 +4211,13 @@ function WeeklyGridTool({ initialData }) {
 
           <div className="no-print flex flex-wrap justify-end gap-2 pb-6">
             <button onClick={openPrintableInNewTab} className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white" style={{ background: COLORS.moss }}>
-              <Printer size={14} /> Télécharger la version imprimable
+              <Printer size={14} /> Imprimer / PDF
             </button>
             <button
               onClick={async () => {
                 setSavingBiblio(true);
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                  await supabase.from("library_items").insert({
+                setBiblioErreur(false);
+                const ok = await enregistrerAvecVerification((user) => supabase.from("library_items").insert({
                     user_id: user.id,
                     title: theme || groupeNom || "Sans titre",
                     payload: {
@@ -4200,18 +4229,19 @@ function WeeklyGridTool({ initialData }) {
                       bingoMots, cartesItems: cartesItemsWeek,
                       collationIdees: collationIdeesWeek, quizQuestions: quizQuestionsWeek, materielGenere: materielGenereWeek,
                     },
-                  });
-                }
+                  }));
                 setSavingBiblio(false);
-                setBiblioSaved(true);
-                setTimeout(() => setBiblioSaved(false), 2000);
+                setBiblioErreur(!ok);
+                setBiblioSaved(ok);
+                if (ok) setTimeout(() => setBiblioSaved(false), 2000);
               }}
               disabled={savingBiblio}
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border-2 disabled:opacity-50"
               style={{ color: COLORS.moss, borderColor: COLORS.moss }}
             >
-              {savingBiblio ? "Enregistrement…" : biblioSaved ? "✓ Enregistré" : "Enregistrer dans ma bibliothèque"}
+              {savingBiblio ? "Enregistrement…" : biblioSaved ? "✓ Enregistré" : biblioErreur ? "Réessayer l'enregistrement" : "Enregistrer dans ma bibliothèque"}
             </button>
+          {biblioErreur && <p role="alert" className="w-full text-right text-sm font-semibold" style={{ color: "#A33A22" }}>{MESSAGE_PAS_ENREGISTRE}</p>}
           </div>
         </div>
       )}
@@ -4260,6 +4290,7 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
   const [recherche, setRecherche] = useState("");
   const [filtre, setFiltre] = useState("tout"); // tout | semaine | journee
   const [aSupprimer, setASupprimer] = useState(null);
+  const [erreurBiblio, setErreurBiblio] = useState("");
 
   const startEdit = (item) => {
     setDrafts((cur) => ({ ...cur, [item.id]: JSON.parse(JSON.stringify(item.payload || {})) }));
@@ -4276,7 +4307,13 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
     const draft = drafts[item.id];
     if (!draft) return;
     setSavingEditId(item.id);
-    await supabase.from("library_items").update({ payload: draft }).eq("id", item.id);
+    setErreurBiblio("");
+    const ok = await enregistrerAvecVerification(() => supabase.from("library_items").update({ payload: draft }).eq("id", item.id));
+    if (!ok) { // on reste en mode modification pour ne rien perdre
+      setSavingEditId(null);
+      setErreurBiblio("La modification n'a pas été enregistrée. Vérifie ta connexion et réessaie.");
+      return;
+    }
     setItems((cur) => cur.map((i) => (i.id === item.id ? { ...i, payload: draft } : i)));
     setSavingEditId(null);
     setEditingId(null);
@@ -4290,7 +4327,8 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
       if (!user) { setLoading(false); return; }
       const { data: settings } = await supabase.from("user_settings").select("library_name").eq("user_id", user.id).maybeSingle();
       if (settings?.library_name) setLibraryName(settings.library_name);
-      const { data: libItems } = await supabase.from("library_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      const { data: libItems, error: erreurChargement } = await supabase.from("library_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      if (erreurChargement) setErreurBiblio("Impossible de charger ta bibliothèque. Vérifie ta connexion et réessaie.");
       setItems((libItems || []).map((it) => ({ ...it, payload: normaliserPayloadBiblio(it.payload) })));
       setLoading(false);
     })();
@@ -4316,8 +4354,10 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
   });
 
   const removeItem = async (id) => {
+    setErreurBiblio("");
+    const ok = await enregistrerAvecVerification(() => supabase.from("library_items").delete().eq("id", id));
+    if (!ok) { setErreurBiblio("La planification n'a pas été supprimée. Vérifie ta connexion et réessaie."); return; }
     setItems((cur) => cur.filter((i) => i.id !== id));
-    await supabase.from("library_items").delete().eq("id", id);
   };
 
   return (
@@ -4339,9 +4379,11 @@ function BibliothequeView({ onBack, onResumeJournee, onResumeSemaine }) {
         </div>
       </div>
 
+      {erreurBiblio && <p role="alert" className="text-sm font-semibold" style={{ color: "#A33A22" }}>{erreurBiblio}</p>}
+
       {loading ? (
         <p className="text-sm text-[#7A7362]">Chargement…</p>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && erreurBiblio ? null : items.length === 0 ? (
         <p className="text-sm text-[#7A7362]">
           Aucune planification enregistrée pour l'instant. Depuis l'aperçu imprimable, cliquez « Enregistrer dans ma bibliothèque » pour en ajouter une.
         </p>

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import Neige from "../../components/Neige";
 import ChampMotDePasse from "../../components/ChampMotDePasse";
@@ -12,6 +12,11 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState(null); // forfait choisi avant l'inscription
+  // Anti-robots : un champ invisible (seul un robot le remplit) et l'heure
+  // d'affichage du formulaire d'inscription (un robot l'envoie aussitôt).
+  const [piege, setPiege] = useState("");
+  const afficheDepuis = useRef(0);
+  useEffect(() => { afficheDepuis.current = Date.now(); }, [mode]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -42,6 +47,16 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setMessage("");
+    if (mode === "signup") {
+      if (piege) {
+        setError("L'inscription n'a pas fonctionné. Écrivez-nous à planif.net@gmail.com et on vous aide.");
+        return;
+      }
+      if (Date.now() - afficheDepuis.current < 4000) {
+        setError("Un instant ! Attendez quelques secondes, puis réessayez.");
+        return;
+      }
+    }
     setLoading(true);
     try {
       if (mode === "login") {
@@ -337,6 +352,13 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+
+              {mode === "signup" && (
+                <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
+                  <label htmlFor="precision-inscription">Laissez ce champ vide</label>
+                  <input id="precision-inscription" name="precision_inscription" type="text" tabIndex={-1} autoComplete="off" value={piege} onChange={(e) => setPiege(e.target.value)} />
+                </div>
+              )}
 
               {mode === "login" && (
                 <div className="ligne-oubli">

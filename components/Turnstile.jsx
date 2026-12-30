@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 // Clé publique du contrôle anti-robots (Cloudflare Turnstile). Elle est visible
 // dans la page, c'est normal ; la clé SECRÈTE va seulement dans Supabase.
 // Tant que cette clé est vide, rien ne s'affiche et rien n'est exigé.
-export const CLE_TURNSTILE = "";
+export const CLE_TURNSTILE = "0x4AAAAAAHJrHO1goE6luj6e";
 
 const ADRESSE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let chargement = null;

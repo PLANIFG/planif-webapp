@@ -42,6 +42,7 @@ export default function PolitiqueConfidentialite() {
           <ul style={listStyle}>
             <li><strong>Supabase</strong> — hébergement de la base de données et authentification des comptes</li>
             <li><strong>Netlify</strong> — hébergement du site web</li>
+            <li><strong>Cloudflare (Turnstile)</strong> — vérifie, à la connexion et à l'inscription, que la demande vient d'une personne et non d'un robot, à partir de renseignements techniques comme l'adresse IP et le navigateur</li>
             <li><strong>Stripe</strong> — traitement sécurisé des paiements et abonnements</li>
             <li><strong>Anthropic (Claude)</strong> — génère les idées d'activités et le contenu pédagogique à partir des informations que vous fournissez (thème, âge, lieux). Ces demandes sont envoyées à Anthropic pour traitement, selon leur propre politique de confidentialité. Les questions posées à l&apos;assistant d&apos;aide sont aussi traitées par Anthropic.</li>
           </ul>

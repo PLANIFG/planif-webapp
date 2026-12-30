@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Turnstile, { CLE_TURNSTILE } from "../../components/Turnstile";
 import { supabase } from "../../lib/supabaseClient";
 import Neige from "../../components/Neige";
 import ChampMotDePasse from "../../components/ChampMotDePasse";
@@ -15,6 +16,14 @@ export default function LoginPage() {
   // Anti-robots : un champ invisible (seul un robot le remplit) et l'heure
   // d'affichage du formulaire d'inscription (un robot l'envoie aussitôt).
   const [piege, setPiege] = useState("");
+  const [jeton, setJeton] = useState(""); // preuve anti-robots, valable une seule fois
+  const [essai, setEssai] = useState(0);
+  const attendVerification = () => {
+    if (!CLE_TURNSTILE || jeton) return false;
+    setError("La vérification anti-robots se termine. Attendez quelques secondes, puis réessayez.");
+    return true;
+  };
+  const nouvelleVerification = () => { setJeton(""); setEssai((n) => n + 1); };
   const afficheDepuis = useRef(0);
   useEffect(() => { afficheDepuis.current = Date.now(); }, [mode]);
 
@@ -29,10 +38,12 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setMessage("");
+    if (attendVerification()) return;
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
+        captchaToken: jeton || undefined,
       });
       if (error) throw error;
       setMessage("Un lien de réinitialisation a été envoyé à votre courriel. Vous ne le voyez pas ? Regardez dans vos courriels indésirables.");
@@ -40,6 +51,7 @@ export default function LoginPage() {
       setError(err.message || "Une erreur est survenue.");
     } finally {
       setLoading(false);
+      nouvelleVerification();
     }
   };
 
@@ -57,10 +69,11 @@ export default function LoginPage() {
         return;
       }
     }
+    if (attendVerification()) return;
     setLoading(true);
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: jeton || undefined } });
         if (error) throw error;
         window.location.href = plan ? `/subscribe?plan=${plan}` : "/";
       } else {
@@ -68,7 +81,7 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}${suite}` },
+          options: { emailRedirectTo: `${window.location.origin}${suite}`, captchaToken: jeton || undefined },
         });
         if (error) throw error;
         // Si aucune confirmation par courriel n'est exigée, on continue tout de suite.
@@ -82,6 +95,7 @@ export default function LoginPage() {
       setError(err.message || "Une erreur est survenue.");
     } finally {
       setLoading(false);
+      nouvelleVerification();
     }
   };
 
@@ -370,6 +384,14 @@ export default function LoginPage() {
 
               {error && <p className="msg-erreur">{error}</p>}
               {message && <p className="msg-succes">{message}</p>}
+
+              {CLE_TURNSTILE && (
+                <Turnstile
+                  essai={essai}
+                  onJeton={setJeton}
+                  onPanne={() => setError("La vérification anti-robots ne s'affiche pas. Rechargez la page ou écrivez-nous à planif.net@gmail.com.")}
+                />
+              )}
 
               <button type="submit" className="btn-connexion" disabled={loading}>
                 {loading ? "..." : mode === "login" ? "Se connecter" : "Créer mon compte"}
